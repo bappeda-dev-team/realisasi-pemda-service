@@ -1,4 +1,5 @@
 package cc.kertaskerja.config;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,81 +33,51 @@ import java.util.Set;
 @EnableReactiveMethodSecurity
 @Configuration
 public class SecurityConfig {
-    @Value("${kertaskerja.security.mode:resource-server}")
-    private String securityMode;
 
     private static final List<String> PEMDA_ENDPOINT_PREFIXES = List.of(
             "/tujuans",
             "/sasarans",
             "/ikus",
-            "/pemda"
-    );
+            "/pemda");
     private static final List<String> OPD_ENDPOINT_PREFIXES = List.of(
             "/tujuan_opd",
             "/sasaran_opd",
             "/iku_opd",
             "/renaksi_opd",
             "/renja_opd",
-            "/opd"
-    );
+            "/opd");
     private static final List<String> INDIVIDU_ALLOWED_GET_PREFIXES = List.of(
             "/renaksi_individu",
             "/rekin",
-            "/renja_individu"
-    );
+            "/renja_individu");
     private static final List<String> OPD_ALLOWED_GET_PREFIXES = List.of(
             "/tujuan_opd",
             "/sasaran_opd",
-            "/opd"
-    );
+            "/opd");
     private static final List<String> INDIVIDU_CORE_FULL_ACCESS_PREFIXES = List.of(
             "/renaksi_individu",
             "/rekin",
-            "/renja_individu"
-    );
+            "/renja_individu");
     private static final List<String> INDIVIDU_RENJA_ALLOWED_GET_PREFIXES = List.of(
-            "/renja_individu"
-    );
+            "/renja_individu");
     private static final List<String> INDIVIDU_ALL_FULL_ACCESS_PREFIXES = List.of(
             "/renaksi_individu",
             "/rekin",
-            "/renja_individu"
-    );
+            "/renja_individu");
     private static final List<String> INDIVIDU_RENJA_PROGRAM_FULL_ACCESS_PREFIXES = List.of(
-            "/renja_individu/program"
-    );
+            "/renja_individu/program");
     private static final List<String> INDIVIDU_RENJA_KEGIATAN_SUBKEGIATAN_FULL_ACCESS_PREFIXES = List.of(
             "/renja_individu/kegiatan",
-            "/renja_individu/subkegiatan"
-    );
+            "/renja_individu/subkegiatan");
     private static final List<String> PEGAWAI_ENDPOINT_PREFIXES = List.of(
-            "/pegawai"
-    );
+            "/pegawai");
     private static final List<String> LAPORAN_RB_ENDPOINT_PREFIXES = List.of(
             "/laporanrbgeneral",
-            "/laporanrbtematik"
-    );
+            "/laporanrbtematik");
+
     @Bean
     SecurityWebFilterChain filterChain(ServerHttpSecurity http) {
-        // Mode "none"/"permit-all" dipakai untuk development lokal: semua endpoint
-        // dibuka tanpa Bearer JWT sehingga frontend yang hanya mengirim X-Session-Id
-        // (lewat gateway) tetap bisa mengakses service. Default "resource-server"
-        // mempertahankan perilaku production yang wajib JWT.
-        boolean permitAll = "none".equalsIgnoreCase(securityMode)
-                || "permit-all".equalsIgnoreCase(securityMode);
-
-        ServerHttpSecurity httpChain = http
-                .requestCache(requestCacheSpec ->
-                        requestCacheSpec.requestCache(NoOpServerRequestCache.getInstance()))
-                .csrf(ServerHttpSecurity.CsrfSpec::disable);
-
-        if (permitAll) {
-            return httpChain
-                    .authorizeExchange(exchange -> exchange.anyExchange().permitAll())
-                    .build();
-        }
-
-        return httpChain
+        return http
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers(
                                 "/actuator/**",
@@ -117,18 +88,22 @@ public class SecurityConfig {
                         .anyExchange().access((authentication, context) -> authentication
                                 .map(auth -> new AuthorizationDecision(isAuthorized(auth, context.getExchange())))
                                 .defaultIfEmpty(new AuthorizationDecision(false))))
-                .oauth2ResourceServer(oauth2 ->
-                        oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+                .oauth2ResourceServer(
+                        oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+                .requestCache(requestCacheSpec -> requestCacheSpec.requestCache(NoOpServerRequestCache.getInstance()))
+                .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .build();
     }
 
-    // convert / ekstrak role agar nilainya sesuai dan selalu (super_admin, admin_opd, level_1, level_2, level_3, level_4) 
+    // convert / ekstrak role agar nilainya sesuai dan selalu (super_admin,
+    // admin_opd, level_1, level_2, level_3, level_4)
     private Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
             JwtGrantedAuthoritiesConverter defaultAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
             Collection<GrantedAuthority> defaultAuthorities = defaultAuthoritiesConverter.convert(jwt);
-            Set<GrantedAuthority> authorities = new HashSet<>(defaultAuthorities != null ? defaultAuthorities : Collections.emptySet());
+            Set<GrantedAuthority> authorities = new HashSet<>(
+                    defaultAuthorities != null ? defaultAuthorities : Collections.emptySet());
 
             if (defaultAuthorities != null) {
                 for (GrantedAuthority auth : defaultAuthorities) {
@@ -181,10 +156,12 @@ public class SecurityConfig {
         if (!authentication.isAuthenticated()) {
             return false;
         }
-        if (matchesAnyPrefix(exchange.getRequest().getPath().pathWithinApplication().value(), PEGAWAI_ENDPOINT_PREFIXES)) {
+        if (matchesAnyPrefix(exchange.getRequest().getPath().pathWithinApplication().value(),
+                PEGAWAI_ENDPOINT_PREFIXES)) {
             return true;
         }
-        if (matchesAnyPrefix(exchange.getRequest().getPath().pathWithinApplication().value(), LAPORAN_RB_ENDPOINT_PREFIXES)) {
+        if (matchesAnyPrefix(exchange.getRequest().getPath().pathWithinApplication().value(),
+                LAPORAN_RB_ENDPOINT_PREFIXES)) {
             return true;
         }
         if (hasSuperAdminAuthority(authentication)) {
@@ -207,42 +184,49 @@ public class SecurityConfig {
         }
         return true;
     }
+
     private boolean hasSuperAdminAuthority(Authentication authentication) {
         return authentication.getAuthorities().stream()
                 .map(grantedAuthority -> grantedAuthority.getAuthority())
                 .anyMatch(authority -> "super_admin".equalsIgnoreCase(authority)
                         || "ROLE_SUPER_ADMIN".equalsIgnoreCase(authority));
     }
+
     private boolean hasAdminOpdAuthority(Authentication authentication) {
         return authentication.getAuthorities().stream()
                 .map(grantedAuthority -> grantedAuthority.getAuthority())
                 .anyMatch(authority -> "admin_opd".equalsIgnoreCase(authority)
                         || "ROLE_ADMIN_OPD".equalsIgnoreCase(authority));
     }
+
     private boolean hasLevel1Authority(Authentication authentication) {
         return authentication.getAuthorities().stream()
                 .map(grantedAuthority -> grantedAuthority.getAuthority())
                 .anyMatch(authority -> "level_1".equalsIgnoreCase(authority)
                         || "ROLE_LEVEL_1".equalsIgnoreCase(authority));
     }
+
     private boolean hasLevel2Authority(Authentication authentication) {
         return authentication.getAuthorities().stream()
                 .map(grantedAuthority -> grantedAuthority.getAuthority())
                 .anyMatch(authority -> "level_2".equalsIgnoreCase(authority)
                         || "ROLE_LEVEL_2".equalsIgnoreCase(authority));
     }
+
     private boolean hasLevel3Authority(Authentication authentication) {
         return authentication.getAuthorities().stream()
                 .map(grantedAuthority -> grantedAuthority.getAuthority())
                 .anyMatch(authority -> "level_3".equalsIgnoreCase(authority)
                         || "ROLE_LEVEL_3".equalsIgnoreCase(authority));
     }
+
     private boolean hasLevel4Authority(Authentication authentication) {
         return authentication.getAuthorities().stream()
                 .map(grantedAuthority -> grantedAuthority.getAuthority())
                 .anyMatch(authority -> "level_4".equalsIgnoreCase(authority)
                         || "ROLE_LEVEL_4".equalsIgnoreCase(authority));
     }
+
     private boolean isSuperAdminAllowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
         if (matchesAnyPrefix(path, PEMDA_ENDPOINT_PREFIXES) || matchesAnyPrefix(path, OPD_ENDPOINT_PREFIXES)) {
@@ -251,6 +235,7 @@ public class SecurityConfig {
         return HttpMethod.GET.equals(exchange.getRequest().getMethod())
                 && matchesAnyPrefix(path, INDIVIDU_ALLOWED_GET_PREFIXES);
     }
+
     private boolean isAdminOpdAllowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
         if (matchesAnyPrefix(path, OPD_ENDPOINT_PREFIXES)) {
@@ -259,6 +244,7 @@ public class SecurityConfig {
         return HttpMethod.GET.equals(exchange.getRequest().getMethod())
                 && matchesAnyPrefix(path, INDIVIDU_ALLOWED_GET_PREFIXES);
     }
+
     private boolean isLevel1Allowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
         if (matchesAnyPrefix(path, INDIVIDU_CORE_FULL_ACCESS_PREFIXES)) {
@@ -270,6 +256,7 @@ public class SecurityConfig {
         }
         return false;
     }
+
     private boolean isLevel2Allowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
         if (matchesAnyPrefix(path, INDIVIDU_ALL_FULL_ACCESS_PREFIXES)
@@ -279,6 +266,7 @@ public class SecurityConfig {
         return HttpMethod.GET.equals(exchange.getRequest().getMethod())
                 && matchesAnyPrefix(path, OPD_ALLOWED_GET_PREFIXES);
     }
+
     private boolean isLevel3Allowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
         if (matchesAnyPrefix(path, INDIVIDU_ALL_FULL_ACCESS_PREFIXES)
@@ -288,6 +276,7 @@ public class SecurityConfig {
         return HttpMethod.GET.equals(exchange.getRequest().getMethod())
                 && matchesAnyPrefix(path, OPD_ALLOWED_GET_PREFIXES);
     }
+
     private boolean isLevel4Allowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
         if (matchesAnyPrefix(path, INDIVIDU_CORE_FULL_ACCESS_PREFIXES)) {
@@ -296,9 +285,11 @@ public class SecurityConfig {
         return HttpMethod.GET.equals(exchange.getRequest().getMethod())
                 && matchesAnyPrefix(path, OPD_ALLOWED_GET_PREFIXES);
     }
+
     private boolean matchesAnyPrefix(String path, List<String> prefixes) {
         return prefixes.stream().anyMatch(prefix -> matchesPrefix(path, prefix));
     }
+
     private boolean matchesPrefix(String path, String prefix) {
         return path.equals(prefix) || path.startsWith(prefix + "/");
     }
