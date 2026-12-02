@@ -43,7 +43,6 @@ public record SasaranRequest(
         @Schema(description = "Bulan realisasi", example = "1")
         String bulan,
 
-        @NotNull(message = "Pilih jenis NAIK atau TURUN")
         @Schema(description = "Jenis perhitungan capaian", example = "NAIK", allowableValues = {"NAIK", "TURUN"})
         JenisRealisasi jenisRealisasi,
 

@@ -1,4 +1,5 @@
 package cc.kertaskerja.config;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -31,6 +32,9 @@ import java.util.Set;
 @EnableReactiveMethodSecurity
 @Configuration
 public class SecurityConfig {
+    @Value("${kertaskerja.security.mode:resource-server}")
+    private String securityMode;
+
     private static final List<String> PEMDA_ENDPOINT_PREFIXES = List.of(
             "/tujuans",
             "/sasarans",
@@ -84,7 +88,25 @@ public class SecurityConfig {
     );
     @Bean
     SecurityWebFilterChain filterChain(ServerHttpSecurity http) {
-        return http
+        // Mode "none"/"permit-all" dipakai untuk development lokal: semua endpoint
+        // dibuka tanpa Bearer JWT sehingga frontend yang hanya mengirim X-Session-Id
+        // (lewat gateway) tetap bisa mengakses service. Default "resource-server"
+        // mempertahankan perilaku production yang wajib JWT.
+        boolean permitAll = "none".equalsIgnoreCase(securityMode)
+                || "permit-all".equalsIgnoreCase(securityMode);
+
+        ServerHttpSecurity httpChain = http
+                .requestCache(requestCacheSpec ->
+                        requestCacheSpec.requestCache(NoOpServerRequestCache.getInstance()))
+                .csrf(ServerHttpSecurity.CsrfSpec::disable);
+
+        if (permitAll) {
+            return httpChain
+                    .authorizeExchange(exchange -> exchange.anyExchange().permitAll())
+                    .build();
+        }
+
+        return httpChain
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers(
                                 "/actuator/**",
@@ -97,9 +119,6 @@ public class SecurityConfig {
                                 .defaultIfEmpty(new AuthorizationDecision(false))))
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
-                .requestCache(requestCacheSpec ->
-                        requestCacheSpec.requestCache(NoOpServerRequestCache.getInstance()))
-                .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .build();
     }
 

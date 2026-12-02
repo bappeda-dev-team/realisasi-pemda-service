@@ -88,7 +88,7 @@ public class RekinService {
     }
 
     private Mono<RekinIndividu> upsert(RekinRequest req) {
-        JenisRealisasi jenisRealisasi = req.jenisRealisasi() != null ? req.jenisRealisasi() : JenisRealisasi.NAIK;
+        JenisRealisasi jenisRealisasi = req.jenisRealisasi();
         String bukti = req.buktiPendukung() != null ? req.buktiPendukung() : "";
         return repository
                 .findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(

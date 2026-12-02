@@ -230,9 +230,7 @@ public class SasaranOpdService {
     }
 
     private Mono<SasaranOpd> upsert(SasaranOpdRequest req) {
-        JenisRealisasi jenisRealisasi = req.jenisRealisasi() != null
-                ? req.jenisRealisasi()
-                : JenisRealisasi.NAIK;
+        JenisRealisasi jenisRealisasi = req.jenisRealisasi();
         return sasaranOpdRepository
                 .findFirstByKodeOpdAndKodeSasaranOpdAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
                         req.kodeOpd(), req.kodeSasaranOpd(), req.kodeIndikator(),

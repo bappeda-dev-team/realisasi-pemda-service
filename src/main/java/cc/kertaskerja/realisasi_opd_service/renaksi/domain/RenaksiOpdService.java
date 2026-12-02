@@ -361,7 +361,7 @@ public class RenaksiOpdService {
                 req.bulan(),
                 req.kodeRencanaAksiOpd(),
                 req.realisasi() != null ? req.realisasi() : BigDecimal.ZERO,
-                req.jenisRealisasi() != null ? req.jenisRealisasi() : JenisRealisasi.NAIK,
+                req.jenisRealisasi(),
                 req.faktorPenunjang() != null ? req.faktorPenunjang() : "",
                 req.faktorPenghambat() != null ? req.faktorPenghambat() : ""
         );
