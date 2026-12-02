@@ -51,7 +51,6 @@ public record RenjaIndividuSubKegiatanRequest(
         @Schema(example = "10000000")
         Double realisasiPagu,
 
-        @NotNull(message = "Pilih jenis NAIK atau TURUN")
         @Schema(description = "Jenis perhitungan capaian", example = "NAIK", allowableValues = {"NAIK", "TURUN"})
         JenisRealisasi jenisRealisasi,
 

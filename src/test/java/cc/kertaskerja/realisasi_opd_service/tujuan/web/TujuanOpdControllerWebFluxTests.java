@@ -81,7 +81,7 @@ class TujuanOpdControllerWebFluxTests {
     }
 
     @Test
-    void whenSubmitTujuanOpdWithoutJenisRealisasi_thenBadRequest() {
+    void whenSubmitTujuanOpdWithoutJenisRealisasi_thenAccepted() {
         String payload = """
                 {
                   "kodeTujuanOpd": "TUJ-1",
@@ -94,6 +94,8 @@ class TujuanOpdControllerWebFluxTests {
                 }
                 """;
 
+        when(tujuanOpdService.submitRealisasiTujuanOpd(any())).thenReturn(Mono.empty());
+
         webTestClient
                 .mutateWith(SecurityMockServerConfigurers.mockJwt().authorities(new SimpleGrantedAuthority("super_admin")))
                 .post()
@@ -101,7 +103,9 @@ class TujuanOpdControllerWebFluxTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(payload)
                 .exchange()
-                .expectStatus().isBadRequest();
+                .expectStatus().isOk();
+
+        verify(tujuanOpdService).submitRealisasiTujuanOpd(argThat(req -> req.jenisRealisasi() == null));
     }
 
     @Test

@@ -62,7 +62,6 @@ public record RenaksiIndividuRequest(
         @Schema(description = "Satuan target/realisasi", example = "%")
         String satuan,
 
-        @NotNull(message = "Pilih jenis NAIK atau TURUN")
         @Schema(description = "Jenis perhitungan capaian", example = "NAIK", allowableValues = {"NAIK", "TURUN"})
         JenisRealisasi jenisRealisasi,
 

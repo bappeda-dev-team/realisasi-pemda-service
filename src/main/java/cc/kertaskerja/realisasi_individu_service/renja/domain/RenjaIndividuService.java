@@ -674,7 +674,7 @@ public class RenjaIndividuService {
 
     private Mono<RenjaProgramIndividu> upsertProgram(RenjaIndividuProgramRequest req) {
         String kodePagu = req.kodePagu() != null ? req.kodePagu() : "";
-        String jenisRealisasi = JenisRealisasi.defaultIfNull(req.jenisRealisasi()).name();
+        String jenisRealisasi = req.jenisRealisasi() != null ? req.jenisRealisasi().name() : null;
         return programRepo.findByKodeOpdAndKodeProgramAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
                 req.kodeOpd(), req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
                 .flatMap(existing -> programRepo.save(new RenjaProgramIndividu(
@@ -701,7 +701,7 @@ public class RenjaIndividuService {
 
     private Mono<RenjaKegiatanIndividu> upsertKegiatan(RenjaIndividuKegiatanRequest req) {
         String kodePagu = req.kodePagu() != null ? req.kodePagu() : "";
-        String jenisRealisasi = JenisRealisasi.defaultIfNull(req.jenisRealisasi()).name();
+        String jenisRealisasi = req.jenisRealisasi() != null ? req.jenisRealisasi().name() : null;
         return kegiatanRepo.findByKodeOpdAndKodeKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
                 req.kodeOpd(), req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
                 .flatMap(existing -> kegiatanRepo.save(new RenjaKegiatanIndividu(
@@ -728,7 +728,7 @@ public class RenjaIndividuService {
 
     private Mono<RenjaSubKegiatanIndividu> upsertSubKegiatan(RenjaIndividuSubKegiatanRequest req) {
         String kodePagu = req.kodePagu() != null ? req.kodePagu() : "";
-        String jenisRealisasi = JenisRealisasi.defaultIfNull(req.jenisRealisasi()).name();
+        String jenisRealisasi = req.jenisRealisasi() != null ? req.jenisRealisasi().name() : null;
         return subKegiatanRepo.findByKodeOpdAndKodeSubKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
                 req.kodeOpd(), req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
                 .flatMap(existing -> subKegiatanRepo.save(new RenjaSubKegiatanIndividu(

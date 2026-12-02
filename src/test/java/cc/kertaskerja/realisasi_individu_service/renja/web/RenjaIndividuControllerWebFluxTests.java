@@ -186,7 +186,7 @@ public class RenjaIndividuControllerWebFluxTests {
     }
 
     @Test
-    void whenSubmitProgramWithoutJenisRealisasi_thenBadRequest() {
+    void whenSubmitProgramWithoutJenisRealisasi_thenAccepted() {
         String payload = """
                 {
                   "kodeOpd": "8.01.0.00.0.00.01.0000",
@@ -200,6 +200,8 @@ public class RenjaIndividuControllerWebFluxTests {
                 }
                 """;
 
+        when(renjaIndividuService.submitProgram(any())).thenReturn(Mono.empty());
+
         webTestClient
                 .mutateWith(csrf())
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
@@ -209,11 +211,13 @@ public class RenjaIndividuControllerWebFluxTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(payload)
                 .exchange()
-                .expectStatus().isBadRequest();
+                .expectStatus().isOk();
+
+        verify(renjaIndividuService).submitProgram(argThat(req -> req.jenisRealisasi() == null));
     }
 
     @Test
-    void whenSubmitKegiatanWithoutJenisRealisasi_thenBadRequest() {
+    void whenSubmitKegiatanWithoutJenisRealisasi_thenAccepted() {
         String payload = """
                 {
                   "kodeOpd": "8.01.0.00.0.00.01.0000",
@@ -227,6 +231,8 @@ public class RenjaIndividuControllerWebFluxTests {
                 }
                 """;
 
+        when(renjaIndividuService.submitKegiatan(any())).thenReturn(Mono.empty());
+
         webTestClient
                 .mutateWith(csrf())
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
@@ -236,11 +242,13 @@ public class RenjaIndividuControllerWebFluxTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(payload)
                 .exchange()
-                .expectStatus().isBadRequest();
+                .expectStatus().isOk();
+
+        verify(renjaIndividuService).submitKegiatan(argThat(req -> req.jenisRealisasi() == null));
     }
 
     @Test
-    void whenSubmitSubKegiatanWithoutJenisRealisasi_thenBadRequest() {
+    void whenSubmitSubKegiatanWithoutJenisRealisasi_thenAccepted() {
         String payload = """
                 {
                   "kodeOpd": "8.01.0.00.0.00.01.0000",
@@ -255,6 +263,8 @@ public class RenjaIndividuControllerWebFluxTests {
                 }
                 """;
 
+        when(renjaIndividuService.submitSubKegiatan(any())).thenReturn(Mono.empty());
+
         webTestClient
                 .mutateWith(csrf())
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
@@ -264,7 +274,9 @@ public class RenjaIndividuControllerWebFluxTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(payload)
                 .exchange()
-                .expectStatus().isBadRequest();
+                .expectStatus().isOk();
+
+        verify(renjaIndividuService).submitSubKegiatan(argThat(req -> req.jenisRealisasi() == null));
     }
 
     @Test

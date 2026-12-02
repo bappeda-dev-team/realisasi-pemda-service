@@ -37,7 +37,6 @@ public record RenaksiOpdRequest(
         @Schema(description = "Nilai realisasi", example = "30")
         BigDecimal realisasi,
 
-        @NotNull(message = "Jenis realisasi tidak boleh kosong")
         @Schema(description = "Jenis realisasi", example = "NAIK")
         JenisRealisasi jenisRealisasi,
 
