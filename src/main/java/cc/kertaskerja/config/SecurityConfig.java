@@ -53,6 +53,7 @@ public class SecurityConfig {
     private static final List<String> OPD_ALLOWED_GET_PREFIXES = List.of(
             "/tujuan_opd",
             "/sasaran_opd",
+            "/renaksi_opd",
             "/opd");
     private static final List<String> INDIVIDU_CORE_FULL_ACCESS_PREFIXES = List.of(
             "/renaksi_individu",

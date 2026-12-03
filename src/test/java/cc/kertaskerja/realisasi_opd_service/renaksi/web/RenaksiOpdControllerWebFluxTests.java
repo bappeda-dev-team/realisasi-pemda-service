@@ -4,6 +4,8 @@ import cc.kertaskerja.config.SecurityConfig;
 import cc.kertaskerja.realisasi.domain.JenisLaporan;
 import cc.kertaskerja.realisasi_opd_service.renaksi.domain.RenaksiOpdService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.context.annotation.Import;
@@ -101,6 +103,21 @@ class RenaksiOpdControllerWebFluxTests {
                 .jsonPath("$.renaksi_opds[0].realisasi.target").isEqualTo(100.0)
                 .jsonPath("$.renaksi_opds[0].realisasi.realisasi").isEqualTo(30.0)
                 .jsonPath("$.renaksi_opds[0].realisasi.capaian").isEqualTo(30.0);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"level_1", "level_2", "level_3", "level_4"})
+    void whenLevelRoleGetsRenaksiOpdPenetapan_thenAllowed(String role) {
+        when(renaksiOpdService.getPenetapanWithRealisasi(KODE_OPD, 2026, "1"))
+                .thenReturn(Mono.just(penetapanData()));
+
+        webTestClient
+                .mutateWith(SecurityMockServerConfigurers.mockJwt()
+                        .authorities(new SimpleGrantedAuthority(role)))
+                .get()
+                .uri("/renaksi_opd/8.01.0.00.0.00.01.0000/tahun/2026/penetapan?bulan=1")
+                .exchange()
+                .expectStatus().isOk();
     }
 
     @Test
