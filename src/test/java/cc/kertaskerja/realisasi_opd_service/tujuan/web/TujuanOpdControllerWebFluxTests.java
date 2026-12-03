@@ -4,6 +4,8 @@ import cc.kertaskerja.config.SecurityConfig;
 import cc.kertaskerja.realisasi.domain.JenisRealisasi;
 import cc.kertaskerja.realisasi_opd_service.tujuan.domain.TujuanOpdService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.context.annotation.Import;
@@ -78,6 +80,24 @@ class TujuanOpdControllerWebFluxTests {
                 .jsonPath("$.tujuanOpds[0].kode_tujuan_opd").isEqualTo("TUJ-OPD-193")
                 .jsonPath("$.tujuanOpds[0].indikators[0].kode_indikator").isEqualTo("IND-59")
                 .jsonPath("$.tujuanOpds[0].indikators[0].targets[0].realisasi").isEqualTo(80.0);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"level_1", "level_2", "level_3", "level_4"})
+    void whenLevelRoleSyncsTujuanOpd_thenAllowed(String role) {
+        when(tujuanOpdService.syncPenetapanTujuanOpd("5.01.5.05.0.00.01.0000", 2026))
+                .thenReturn(Mono.just("{}"));
+        when(tujuanOpdService.getPenetapanWithRealisasi("5.01.5.05.0.00.01.0000", 2026, null))
+                .thenReturn(Mono.just(new PenetapanTujuanOpdListResponse(
+                        "5.01.5.05.0.00.01.0000", 2026, null, List.of())));
+
+        webTestClient
+                .mutateWith(SecurityMockServerConfigurers.mockJwt()
+                        .authorities(new SimpleGrantedAuthority(role)))
+                .post()
+                .uri("/tujuan_opd/5.01.5.05.0.00.01.0000/tahun/2026/sync/penetapan")
+                .exchange()
+                .expectStatus().isOk();
     }
 
     @Test

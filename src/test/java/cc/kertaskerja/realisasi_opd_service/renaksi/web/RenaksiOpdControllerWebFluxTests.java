@@ -120,6 +120,23 @@ class RenaksiOpdControllerWebFluxTests {
                 .expectStatus().isOk();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"level_1", "level_2", "level_3", "level_4"})
+    void whenLevelRoleSyncsRenaksiOpd_thenAllowed(String role) {
+        when(renaksiOpdService.syncPenetapanRenaksiOpd(KODE_OPD, 2026))
+                .thenReturn(Mono.just("{}"));
+        when(renaksiOpdService.getPenetapanWithRealisasi(KODE_OPD, 2026, null))
+                .thenReturn(Mono.just(penetapanDataWithoutBulan()));
+
+        webTestClient
+                .mutateWith(SecurityMockServerConfigurers.mockJwt()
+                        .authorities(new SimpleGrantedAuthority(role)))
+                .post()
+                .uri("/renaksi_opd/8.01.0.00.0.00.01.0000/tahun/2026/sync/penetapan")
+                .exchange()
+                .expectStatus().isOk();
+    }
+
     @Test
     void whenBulanNotProvided_thenRealisasiObjectStillReturned() {
         when(renaksiOpdService.getPenetapanWithRealisasi(KODE_OPD, 2026, null))
