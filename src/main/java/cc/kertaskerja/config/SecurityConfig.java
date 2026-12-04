@@ -248,6 +248,9 @@ public class SecurityConfig {
 
     private boolean isLevel1Allowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
+        if (isOpdSyncPenetapanEndpoint(path)) {
+            return true;
+        }
         if (matchesAnyPrefix(path, INDIVIDU_CORE_FULL_ACCESS_PREFIXES)) {
             return true;
         }
@@ -260,6 +263,9 @@ public class SecurityConfig {
 
     private boolean isLevel2Allowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
+        if (isOpdSyncPenetapanEndpoint(path)) {
+            return true;
+        }
         if (matchesAnyPrefix(path, INDIVIDU_ALL_FULL_ACCESS_PREFIXES)
                 || matchesAnyPrefix(path, INDIVIDU_RENJA_PROGRAM_FULL_ACCESS_PREFIXES)) {
             return true;
@@ -270,6 +276,9 @@ public class SecurityConfig {
 
     private boolean isLevel3Allowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
+        if (isOpdSyncPenetapanEndpoint(path)) {
+            return true;
+        }
         if (matchesAnyPrefix(path, INDIVIDU_ALL_FULL_ACCESS_PREFIXES)
                 || matchesAnyPrefix(path, INDIVIDU_RENJA_KEGIATAN_SUBKEGIATAN_FULL_ACCESS_PREFIXES)) {
             return true;
@@ -280,11 +289,18 @@ public class SecurityConfig {
 
     private boolean isLevel4Allowed(ServerWebExchange exchange) {
         String path = exchange.getRequest().getPath().pathWithinApplication().value();
+        if (isOpdSyncPenetapanEndpoint(path)) {
+            return true;
+        }
         if (matchesAnyPrefix(path, INDIVIDU_CORE_FULL_ACCESS_PREFIXES)) {
             return true;
         }
         return HttpMethod.GET.equals(exchange.getRequest().getMethod())
                 && matchesAnyPrefix(path, OPD_ALLOWED_GET_PREFIXES);
+    }
+
+    private boolean isOpdSyncPenetapanEndpoint(String path) {
+        return path.matches("/(tujuan|renaksi|sasaran)_opd/[^/]+/tahun/[^/]+/sync/penetapan");
     }
 
     private boolean matchesAnyPrefix(String path, List<String> prefixes) {

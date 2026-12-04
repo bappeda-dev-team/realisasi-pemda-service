@@ -31,7 +31,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("tujuan_opd")
-@Tag(name = "OPD - Tujuan", description = "Endpoint realisasi tujuan tingkat OPD. Role `level_1`, `level_2`, `level_3`, dan `level_4` hanya diizinkan mengakses endpoint `GET` pada resource ini.")
+@Tag(name = "OPD - Tujuan", description = "Endpoint realisasi tujuan tingkat OPD. Role `level_1`, `level_2`, `level_3`, dan `level_4` diizinkan mengakses endpoint `GET` serta endpoint sinkronisasi penetapan pada resource ini.")
 public class TujuanOpdController {
     private final TujuanOpdService tujuanOpdService;
 
