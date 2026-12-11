@@ -29,38 +29,40 @@ public class PenetapanRekinIndividuClient {
         this.objectMapper = objectMapper;
     }
 
-    public Mono<PenetapanRekinIndividu.RekinIndividuData> fetchRekinIndividu(String pegawaiId, String kodeOpd, int tahun) {
+    public Mono<PenetapanRekinIndividu.RekinIndividuData> fetchRekinIndividu(String pegawaiId, String kodeOpd, int tahun, String levelPegawai) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/individu/rekin")
                         .queryParam("pegawaiId", pegawaiId)
                         .queryParam("kodeOpd", kodeOpd)
                         .queryParam("tahun", tahun)
+                        .queryParam("levelPegawai", levelPegawai)
                         .build())
                 .retrieve()
                 .bodyToMono(String.class)
                 .map(this::parseRekinIndividuPayload)
                 .onErrorResume(e -> {
-                    log.warn("Failed to fetch rekin individu for pegawaiId={}, kodeOpd={}, tahun={}", pegawaiId, kodeOpd, tahun, e);
+                    log.warn("Failed to fetch rekin individu for pegawaiId={}, kodeOpd={}, tahun={}, levelPegawai={}", pegawaiId, kodeOpd, tahun, levelPegawai, e);
                     return Mono.just(new PenetapanRekinIndividu.RekinIndividuData(
-                            pegawaiId, null, kodeOpd, tahun, List.of()
+                            pegawaiId, null, kodeOpd, tahun, levelPegawai, List.of()
                     ));
                 });
     }
 
-    public Mono<String> syncRekinIndividu(String pegawaiId, String kodeOpd, int tahun) {
+    public Mono<String> syncRekinIndividu(String pegawaiId, String kodeOpd, int tahun, String levelPegawai) {
         return webClient.post()
                 .uri("/individu/rekin/sync")
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(Map.of(
                         "pegawai_id", pegawaiId,
                         "kode_opd", kodeOpd,
-                        "tahun", tahun
+                        "tahun", tahun,
+                        "levelPegawai", levelPegawai
                 ))
                 .retrieve()
                 .bodyToMono(String.class)
                 .onErrorResume(e -> {
-                    log.error("Failed to sync rekin individu for pegawaiId={}, kodeOpd={}, tahun={}", pegawaiId, kodeOpd, tahun, e);
+                    log.error("Failed to sync rekin individu for pegawaiId={}, kodeOpd={}, tahun={}, levelPegawai={}", pegawaiId, kodeOpd, tahun, levelPegawai, e);
                     return Mono.empty();
                 });
     }

@@ -57,8 +57,8 @@ class RenaksiServiceTest {
 
     private RenaksiIndividuRequest request() {
         return new RenaksiIndividuRequest(
-                null, KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
-                BigDecimal.valueOf(4), "2026", "3", "%", JenisRealisasi.NAIK, null, null
+                KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
+                BigDecimal.valueOf(4), "2026", "level_1", "3", "%", JenisRealisasi.NAIK, null, null
         );
     }
 
@@ -73,20 +73,20 @@ class RenaksiServiceTest {
         );
     }
 
-    private RenaksiIndividu individuRealisasi(String kodePelaksanaan, String bulan, double nilai) {
+    private RenaksiIndividu individuRealisasi(String kodePelaksanaan, String bulan, String levelPegawai, double nilai) {
         return RenaksiIndividu.of(
                 KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, kodePelaksanaan,
-                BigDecimal.valueOf(nilai), "2026", bulan, "%", RenaksiStatus.UNCHECKED,
+                BigDecimal.valueOf(nilai), "2026", bulan, levelPegawai, "%", RenaksiStatus.UNCHECKED,
                 JenisRealisasi.NAIK, "", "", null, null
         );
     }
 
     private void mockSubmitSucceeds(String bulan) {
         // Penetapan rekin kosong -> defaultIfEmpty -> simpan realisasi individu tetap berjalan.
-        when(penetapanClient.fetchRekinIndividu(NIP, KODE_OPD, 2026)).thenReturn(Mono.empty());
+        when(penetapanClient.fetchRekinIndividu(NIP, KODE_OPD, 2026, "level_1")).thenReturn(Mono.empty());
         when(renaksiIndividuRepository
-                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndBulan(
-                        KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN, "2026", bulan))
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
+                        KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN, "2026", "level_1", bulan))
                 .thenReturn(Mono.empty());
         when(renaksiIndividuRepository.save(any(RenaksiIndividu.class)))
                 .thenAnswer(invocation -> {
@@ -94,7 +94,7 @@ class RenaksiServiceTest {
                     return Mono.just(new RenaksiIndividu(
                             saved.id(), saved.kodeOpd(), saved.nip(), saved.kodeRekin(),
                             saved.kodeRenaksi(), saved.kodePelaksanaan(), saved.realisasi(),
-                            saved.tahun(), saved.bulan(), saved.satuan(), saved.status(),
+                            saved.tahun(), saved.bulan(), saved.levelPegawai(), saved.satuan(), saved.status(),
                             saved.jenisRealisasi(), saved.faktorPenunjang(), saved.faktorPenghambat(),
                             saved.buktiPendukung(), saved.keteranganBuktiPendukung(),
                             null, null, null, null));
@@ -102,15 +102,15 @@ class RenaksiServiceTest {
     }
 
     @Test
-    void submitRealisasiTarget_ShouldSyncSumOfSameMonthToRenaksiOpd() {
+    void submitRealisasiTarget_ShouldSyncSumOfSameMonthSameLevelPegawaiToRenaksiOpd() {
         mockSubmitSucceeds("3");
         when(penetapanRenaksiOpdClient.fetchRenaksiOpd(KODE_OPD, 2026))
                 .thenReturn(Mono.just(penetapanOpdRoot(KODE_PK, NIP)));
-        when(renaksiIndividuRepository.findAllByKodeOpdAndNipAndKodeRekinAndTahunAndBulan(
-                KODE_OPD, NIP, KODE_PK, "2026", "3"))
+        when(renaksiIndividuRepository.findAllByKodeOpdAndNipAndKodeRekinAndTahunAndLevelPegawaiAndBulan(
+                KODE_OPD, NIP, KODE_PK, "2026", "level_1", "3"))
                 .thenReturn(Flux.just(
-                        individuRealisasi("PLKSN-RENAKSI-28281", "3", 4),
-                        individuRealisasi("PLKSN-RENAKSI-50516", "3", 8)
+                        individuRealisasi("PLKSN-RENAKSI-28281", "3", "level_1", 4),
+                        individuRealisasi("PLKSN-RENAKSI-50516", "3", "level_1", 8)
                 ));
         when(renaksiOpdService.syncRealisasiFromRenaksiIndividu(any(), any(), any(), any(), any()))
                 .thenReturn(Mono.just(RenaksiOpd.of(
@@ -121,8 +121,8 @@ class RenaksiServiceTest {
                 .assertNext(response -> assertEquals(BigDecimal.valueOf(4), response.realisasi()))
                 .verifyComplete();
 
-        verify(renaksiIndividuRepository).findAllByKodeOpdAndNipAndKodeRekinAndTahunAndBulan(
-                KODE_OPD, NIP, KODE_PK, "2026", "3");
+        verify(renaksiIndividuRepository).findAllByKodeOpdAndNipAndKodeRekinAndTahunAndLevelPegawaiAndBulan(
+                KODE_OPD, NIP, KODE_PK, "2026", "level_1", "3");
         verify(renaksiOpdService).syncRealisasiFromRenaksiIndividu(
                 eq(KODE_OPD), eq("2026"), eq("3"), eq(KODE_RENCANA_AKSI_OPD),
                 org.mockito.ArgumentMatchers.argThat(
@@ -161,9 +161,9 @@ class RenaksiServiceTest {
         mockSubmitSucceeds("3");
         when(penetapanRenaksiOpdClient.fetchRenaksiOpd(KODE_OPD, 2026))
                 .thenReturn(Mono.just(penetapanOpdRoot(KODE_PK, NIP)));
-        when(renaksiIndividuRepository.findAllByKodeOpdAndNipAndKodeRekinAndTahunAndBulan(
-                KODE_OPD, NIP, KODE_PK, "2026", "3"))
-                .thenReturn(Flux.just(individuRealisasi(KODE_PELAKSANAAN, "3", 4)));
+        when(renaksiIndividuRepository.findAllByKodeOpdAndNipAndKodeRekinAndTahunAndLevelPegawaiAndBulan(
+                KODE_OPD, NIP, KODE_PK, "2026", "level_1", "3"))
+                .thenReturn(Flux.just(individuRealisasi(KODE_PELAKSANAAN, "3", "level_1", 4)));
         when(renaksiOpdService.syncRealisasiFromRenaksiIndividu(any(), any(), any(), any(), any()))
                 .thenReturn(Mono.error(new RuntimeException("gagal simpan renaksi OPD")));
 
@@ -173,12 +173,12 @@ class RenaksiServiceTest {
     }
 
     @Test
-    void submitRealisasiTarget_WhenNoIndividuRowInMonth_ShouldSyncZero() {
+    void submitRealisasiTarget_WhenNoIndividuRowInMonthLevelPegawai_ShouldSyncZero() {
         mockSubmitSucceeds("3");
         when(penetapanRenaksiOpdClient.fetchRenaksiOpd(KODE_OPD, 2026))
                 .thenReturn(Mono.just(penetapanOpdRoot(KODE_PK, NIP)));
-        when(renaksiIndividuRepository.findAllByKodeOpdAndNipAndKodeRekinAndTahunAndBulan(
-                KODE_OPD, NIP, KODE_PK, "2026", "3"))
+        when(renaksiIndividuRepository.findAllByKodeOpdAndNipAndKodeRekinAndTahunAndLevelPegawaiAndBulan(
+                KODE_OPD, NIP, KODE_PK, "2026", "level_1", "3"))
                 .thenReturn(Flux.empty());
         when(renaksiOpdService.syncRealisasiFromRenaksiIndividu(any(), any(), any(), any(), any()))
                 .thenReturn(Mono.just(RenaksiOpd.of(
@@ -197,8 +197,8 @@ class RenaksiServiceTest {
     void submitRealisasiTarget_WhenBulanBlank_ShouldNotSync() {
         mockSubmitSucceeds(" ");
         RenaksiIndividuRequest withoutBulan = new RenaksiIndividuRequest(
-                null, KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
-                BigDecimal.valueOf(4), "2026", " ", "%", JenisRealisasi.NAIK, null, null
+                KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
+                BigDecimal.valueOf(4), "2026", "level_1", " ", "%", JenisRealisasi.NAIK, null, null
         );
 
         StepVerifier.create(renaksiService.submitRealisasiTarget(withoutBulan))

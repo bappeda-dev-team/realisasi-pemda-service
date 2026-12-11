@@ -91,8 +91,8 @@ public class RekinService {
         JenisRealisasi jenisRealisasi = req.jenisRealisasi();
         String bukti = req.buktiPendukung() != null ? req.buktiPendukung() : "";
         return repository
-                .findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                        req.kodeOpd(), req.nip(), req.tahun(), req.bulan(),
+                .findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.bulan(), req.levelPegawai(),
                         req.kodePkRekin(), req.kodeIndikatorPKrekin(), req.kodeTargetPKrekin())
                 .flatMap(existing -> {
                     String kodeSasaranOpd = req.kodeSasaranOpd() != null && !req.kodeSasaranOpd().isBlank()
@@ -100,7 +100,7 @@ public class RekinService {
                             : existing.kodeSasaranOpd();
                     RekinIndividu updated = new RekinIndividu(
                             existing.id(),
-                            existing.kodeOpd(), existing.nip(), existing.tahun(), existing.bulan(),
+                            existing.kodeOpd(), existing.nip(), existing.tahun(), existing.bulan(), existing.levelPegawai(),
                             existing.kodePkRekin(), existing.kodeIndikatorPkRekin(), existing.kodeTargetPkRekin(),
                             kodeSasaranOpd,
                             req.realisasi(), jenisRealisasi,
@@ -114,7 +114,7 @@ public class RekinService {
                 })
                 .switchIfEmpty(Mono.defer(() -> {
                     RekinIndividu newEntity = RekinIndividu.of(
-                            req.kodeOpd(), req.nip(), req.tahun(), req.bulan(),
+                            req.kodeOpd(), req.nip(), req.tahun(), req.bulan(), req.levelPegawai(),
                             req.kodePkRekin(), req.kodeIndikatorPKrekin(), req.kodeTargetPKrekin(),
                             req.kodeSasaranOpd(),
                             req.realisasi(), jenisRealisasi,
@@ -129,7 +129,7 @@ public class RekinService {
 
     private Mono<RekinResponse> applyPenetapan(Mono<RekinResponse> responseMono, RekinRequest req) {
         Mono<PenetapanRekinIndividu.RekinIndividuData> penetapanData =
-                penetapanClient.fetchRekinIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()));
+                penetapanClient.fetchRekinIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai());
 
         return responseMono.flatMap(response -> penetapanData
                 .map(data -> enrichWithPenetapan(response, data))
@@ -177,7 +177,7 @@ public class RekinService {
                 : matchingRekin.kodeSasaranOpd();
         return new RekinResponse(
                 response.id(), response.kodeOpd(), response.nip(),
-                response.tahun(), response.bulan(),
+                response.tahun(), response.levelPegawai(), response.bulan(),
                 response.kodePkRekin(), response.kodeIndikatorPkRekin(), response.kodeTargetPkRekin(),
                 kodeSasaranOpd,
                 response.realisasi(), response.jenisRealisasi(),
@@ -190,14 +190,14 @@ public class RekinService {
 
     public Mono<RekinIndividu> updateFaktorPenunjang(FaktorPenunjangRekinRequest req) {
         return repository
-                .findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                        req.kodeOpd(), req.nip(), req.tahun(), req.bulan(),
+                .findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.bulan(), req.levelPegawai(),
                         req.kodePkRekin(), req.kodeIndikator(), req.kodeTarget())
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Data realisasi tidak ditemukan")))
                 .flatMap(existing -> {
                     RekinIndividu updated = new RekinIndividu(
                             existing.id(),
-                            existing.kodeOpd(), existing.nip(), existing.tahun(), existing.bulan(),
+                            existing.kodeOpd(), existing.nip(), existing.tahun(), existing.bulan(), existing.levelPegawai(),
                             existing.kodePkRekin(), existing.kodeIndikatorPkRekin(), existing.kodeTargetPkRekin(),
                             existing.kodeSasaranOpd(),
                             existing.realisasi(), existing.jenisRealisasi(),
@@ -212,14 +212,14 @@ public class RekinService {
 
     public Mono<RekinIndividu> updateFaktorPenghambat(FaktorPenghambatRekinRequest req) {
         return repository
-                .findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                        req.kodeOpd(), req.nip(), req.tahun(), req.bulan(),
+                .findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.bulan(), req.levelPegawai(),
                         req.kodePkRekin(), req.kodeIndikator(), req.kodeTarget())
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Data realisasi tidak ditemukan")))
                 .flatMap(existing -> {
                     RekinIndividu updated = new RekinIndividu(
                             existing.id(),
-                            existing.kodeOpd(), existing.nip(), existing.tahun(), existing.bulan(),
+                            existing.kodeOpd(), existing.nip(), existing.tahun(), existing.bulan(), existing.levelPegawai(),
                             existing.kodePkRekin(), existing.kodeIndikatorPkRekin(), existing.kodeTargetPkRekin(),
                             existing.kodeSasaranOpd(),
                             existing.realisasi(), existing.jenisRealisasi(),
@@ -232,8 +232,8 @@ public class RekinService {
                 });
     }
 
-    public reactor.core.publisher.Flux<RekinResponse> getAllByKodeOpdAndTahunAndBulan(String kodeOpd, String tahun, String bulan) {
-        return repository.findAllByKodeOpdAndTahunAndBulan(kodeOpd, tahun, bulan)
+    public reactor.core.publisher.Flux<RekinResponse> getAllByKodeOpdAndTahunAndBulanAndLevelPegawai(String kodeOpd, String tahun, String bulan, String levelPegawai) {
+        return repository.findAllByKodeOpdAndTahunAndBulanAndLevelPegawai(kodeOpd, tahun, bulan, levelPegawai)
                 .collectList()
                 .flatMapMany(list -> {
                     Map<String, List<RekinIndividu>> byNip = list.stream().collect(Collectors.groupingBy(RekinIndividu::nip));
@@ -241,7 +241,7 @@ public class RekinService {
                             .flatMap(entry -> {
                                 String nip = entry.getKey();
                                 List<RekinIndividu> rekins = entry.getValue();
-                                return penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+                                return penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai)
                                         .map(penetapanData -> {
                                             return rekins.stream().map(rekin -> {
                                                 Double target = null;
@@ -283,13 +283,13 @@ public class RekinService {
     // --- Laporan ---
 
     public reactor.core.publisher.Flux<LaporanRealisasiRekinIndividuResponse> getLaporanRealisasi(
-            String nip, String kodeOpd, String tahun, JenisLaporan jenisLaporan, String bulan) {
+            String nip, String kodeOpd, String tahun, String levelPegawai, JenisLaporan jenisLaporan, String bulan) {
 
         Mono<cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData> penetapanMono =
-                penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+                penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai)
                 .onErrorResume(e -> Mono.empty());
 
-        return Mono.zip(repository.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(), penetapanMono.defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(null, null, null, null, List.of())))
+        return Mono.zip(repository.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(), penetapanMono.defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(null, null, null, null, null, List.of())))
                 .flatMapMany(tuple -> {
                     List<RekinIndividu> list = tuple.getT1();
                     cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData penetapanData = tuple.getT2();
@@ -357,7 +357,7 @@ public class RekinService {
     }
 
     public reactor.core.publisher.Flux<LaporanRealisasiRekinIndividuResponse> getLaporanRealisasiByOpd(
-            String kodeOpd, String tahun, JenisLaporan jenisLaporan, String bulan, String levelRole, String nip) {
+            String kodeOpd, String tahun, String levelPegawai, JenisLaporan jenisLaporan, String bulan, String levelRole, String nip) {
 
         List<String> validRoles = List.of("LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4");
         if (!validRoles.contains(levelRole.toUpperCase())) {
@@ -368,11 +368,11 @@ public class RekinService {
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
                 .flatMapMany(pegawai -> {
                     Mono<cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData> penetapanMono =
-                            penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+                            penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelRole)
                             .onErrorResume(e -> Mono.empty());
 
                     return Mono.zip(repository.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
-                                    penetapanMono.defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(null, null, null, null, List.of())))
+                                    penetapanMono.defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(null, null, null, null, null, List.of())))
                             .flatMapMany(tuple -> {
                                 List<RekinIndividu> list = tuple.getT1();
                                 cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData penetapanData = tuple.getT2();
@@ -477,7 +477,7 @@ public class RekinService {
         return result;
     }
 
-    public Mono<PenetapanRekinIndividuResponse> searchRekin(String kodeOpd, String tahun, String bulan, String levelRole, String nip) {
+    public Mono<PenetapanRekinIndividuResponse> searchRekin(String kodeOpd, String tahun, String levelPegawai, String bulan, String levelRole, String nip) {
         List<String> validRoles = List.of("LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4");
         if (!validRoles.contains(levelRole.toUpperCase())) {
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "levelRole tidak valid"));
@@ -487,24 +487,24 @@ public class RekinService {
 
         return pegawaiClient.findPegawaiByNip(nip)
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
-                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, bulan))
+                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, levelPegawai, bulan))
                 .onErrorResume(e -> {
-                    log.warn("Gagal menghubungi penetapan saat search rekin nip={}, kodeOpd={}, tahun={}: {}",
-                            nip, kodeOpd, tahun, e.getMessage());
+                    log.warn("Gagal menghubungi penetapan saat search rekin nip={}, kodeOpd={}, tahun={}, levelPegawai={}: {}",
+                            nip, kodeOpd, tahun, levelPegawai, e.getMessage());
                     return Mono.just(new PenetapanRekinIndividuResponse(
-                            nip, null, kodeOpd, tahunInt, parseInteger(bulan), List.of()
+                            nip, null, kodeOpd, tahunInt, levelPegawai, parseInteger(bulan), List.of()
                     ));
                 });
     }
 
     // --- Penetapan Integration ---
-    public Mono<PenetapanRekinIndividuResponse> getPenetapanByNip(String nip, String kodeOpd, int tahun, String bulan) {
-        return penetapanClient.fetchRekinIndividu(nip, kodeOpd, tahun)
+    public Mono<PenetapanRekinIndividuResponse> getPenetapanByNip(String nip, String kodeOpd, int tahun, String levelPegawai, String bulan) {
+        return penetapanClient.fetchRekinIndividu(nip, kodeOpd, tahun, levelPegawai)
                 .flatMap(data -> {
                     if (bulan == null || bulan.isBlank()) {
                         return Mono.just(toResponseWithoutBulan(data));
                     }
-                    return buildResponseWithBulan(data, nip, kodeOpd, tahun, bulan);
+                    return buildResponseWithBulanAndLevelPegawai(data, nip, kodeOpd, tahun, bulan, levelPegawai);
                 });
     }
 
@@ -513,7 +513,7 @@ public class RekinService {
                 .map(this::mapRekinToResponse)
                 .toList();
         return new PenetapanRekinIndividuResponse(
-                data.pegawaiId(), data.nama(), data.kodeOpd(), data.tahunAktif(), null, rekins
+                data.pegawaiId(), data.nama(), data.kodeOpd(), data.tahunAktif(), null, null, rekins
         );
     }
 
@@ -552,12 +552,12 @@ public class RekinService {
         );
     }
 
-    private Mono<PenetapanRekinIndividuResponse> buildResponseWithBulan(
+    private Mono<PenetapanRekinIndividuResponse> buildResponseWithBulanAndLevelPegawai(
             PenetapanRekinIndividu.RekinIndividuData data,
-            String nip, String kodeOpd, int tahun, String bulan
+            String nip, String kodeOpd, int tahun, String bulan, String levelPegawai
     ) {
         String tahunStr = String.valueOf(tahun);
-        return repository.findAllByKodeOpdAndNipAndTahunAndBulan(kodeOpd, nip, tahunStr, bulan)
+        return repository.findAllByKodeOpdAndNipAndTahunAndBulanAndLevelPegawai(kodeOpd, nip, tahunStr, bulan, levelPegawai)
                 .collectList()
                 .map(localList -> {
                     Map<String, RekinIndividu> localTargetMap = buildLocalTargetMap(localList);
@@ -565,7 +565,7 @@ public class RekinService {
                             .map(r -> mergeRekinWithRealisasi(r, localTargetMap))
                             .toList();
                     return new PenetapanRekinIndividuResponse(
-                            data.pegawaiId(), data.nama(), data.kodeOpd(), data.tahunAktif(),
+                            data.pegawaiId(), data.nama(), data.kodeOpd(), data.tahunAktif(), data.levelPegawai(),
                             parseInteger(bulan), rekins
                     );
                 });

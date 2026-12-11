@@ -27,7 +27,7 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("renaksi_opd")
-@Tag(name = "OPD - Renaksi", description = "Endpoint realisasi renaksi tingkat OPD")
+@Tag(name = "OPD - Renaksi", description = "Endpoint realisasi renaksi tingkat OPD. Data realisasi renaksi OPD dihitung dari realisasi renaksi individu dan dapat dilengkapi dengan faktor pendukung serta penghambat.")
 public class RenaksiOpdController {
     private final RenaksiOpdService renaksiOpdService;
 
@@ -111,9 +111,9 @@ public class RenaksiOpdController {
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
     })
     public Flux<RenaksiOpd> getRealisasiRenaksiByKodeOpdTahunBulan(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun realisasi") @PathVariable String tahun,
-            @Parameter(description = "Bulan realisasi") @PathVariable String bulan) {
+            @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun realisasi", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Bulan realisasi (1-12)", example = "1") @PathVariable String bulan) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank() || bulan == null || bulan.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd, tahun, dan bulan tidak boleh kosong");
         }
@@ -122,12 +122,19 @@ public class RenaksiOpdController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Hapus realisasi renaksi OPD (belum digunakan di endpoint realisasi)")
-    public Mono<Void> deleteRealisasiRenaksi(@PathVariable Long id) {
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Realisasi renaksi OPD berhasil dihapus"),
+            @ApiResponse(responseCode = "400", description = "ID tidak valid", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Realisasi renaksi OPD tidak ditemukan", content = @Content)
+    })
+    public Mono<Void> deleteRealisasiRenaksi(
+            @Parameter(description = "ID realisasi renaksi OPD", example = "1") @PathVariable Long id) {
         return renaksiOpdService.deleteRealisasiRenaksi(id);
     }
 
     @PostMapping("/faktor-penunjang")
-    @Operation(summary = "Perbarui faktor penunjang renaksi OPD", description = "Memperbarui hanya field faktor_penunjang pada record RenaksiOpd yang cocok dengan composite key (kodeOpd, tahun, bulan, kodeRencanaAksiOpd).")
+    @Operation(summary = "Faktor penunjang renaksi OPD", description = "Memperbarui hanya field faktor_penunjang pada record RenaksiOpd yang cocok dengan composite key (kodeOpd, tahun, bulan, kodeRencanaAksiOpd).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = RenaksiOpd.class))),
             @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),
@@ -142,7 +149,7 @@ public class RenaksiOpdController {
     }
 
     @PostMapping("/faktor-penghambat")
-    @Operation(summary = "Perbarui faktor penghambat renaksi OPD", description = "Memperbarui hanya field faktor_penghambat pada record RenaksiOpd yang cocok dengan composite key (kodeOpd, tahun, bulan, kodeRencanaAksiOpd).")
+    @Operation(summary = "Faktor penghambat renaksi OPD", description = "Memperbarui hanya field faktor_penghambat pada record RenaksiOpd yang cocok dengan composite key (kodeOpd, tahun, bulan, kodeRencanaAksiOpd).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = RenaksiOpd.class))),
             @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),

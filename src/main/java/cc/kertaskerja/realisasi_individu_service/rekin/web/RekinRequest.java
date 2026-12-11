@@ -50,6 +50,9 @@ public record RekinRequest(
         @Schema(description = "Tahun realisasi", example = "2026")
         String tahun,
 
+        @Schema(description = "Level Pegawai realiasi", example = "level_1")
+        String levelPegawai,
+
         @NotNull(message = "Bulan harus terdefinisi")
         @NotEmpty(message = "Bulan tidak boleh kosong")
         @Schema(description = "Bulan realisasi", example = "1")

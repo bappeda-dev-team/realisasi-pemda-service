@@ -11,6 +11,9 @@ public record LaporanRealisasiRenaksiIndividuResponse(
         @Schema(description = "Tahun laporan", example = "2026")
         String tahun,
 
+        @Schema(description = "Level pegawai", example = "level_1")
+        String levelPegawai,
+
         @JsonProperty("kode_opd")
         @Schema(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000")
         String kodeOpd,

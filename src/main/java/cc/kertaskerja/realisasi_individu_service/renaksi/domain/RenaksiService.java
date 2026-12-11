@@ -49,10 +49,10 @@ public class RenaksiService {
     }
 
     public Mono<RenaksiResponse> submitRealisasiTarget(RenaksiIndividuRequest req) {
-        return penetapanClient.fetchRekinIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()))
+        return penetapanClient.fetchRekinIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai())
                 // Penetapan bisa mengembalikan body kosong; jangan sampai realisasi individu tidak tersimpan.
                 .defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(
-                        req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), List.of()))
+                        req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai(), List.of()))
                 .flatMap(penetapanData -> {
                     return saveRealisasiTarget(req)
                             .map(response -> enrichWithPenetapan(response, penetapanData));
@@ -116,26 +116,20 @@ public class RenaksiService {
 
     private Mono<BigDecimal> sumRealisasiIndividu(RenaksiIndividuRequest req) {
         return renaksiIndividuRepository
-                .findAllByKodeOpdAndNipAndKodeRekinAndTahunAndBulan(
-                        req.kodeOpd(), req.nip(), req.kodeRekin(), req.tahun(), req.bulan())
+                .findAllByKodeOpdAndNipAndKodeRekinAndTahunAndLevelPegawaiAndBulan(
+                        req.kodeOpd(), req.nip(), req.kodeRekin(), req.tahun(), req.levelPegawai(), req.bulan())
                 .map(item -> item.realisasi() == null ? BigDecimal.ZERO : item.realisasi())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private Mono<RenaksiIndividu> saveRealisasiTarget(RenaksiIndividuRequest req) {
-        if (req.targetRealisasiId() != null) {
-            return renaksiIndividuRepository.findById(req.targetRealisasiId())
-                    .flatMap(existing -> renaksiIndividuRepository.save(buildUpdatedRealisasiTarget(existing, req)))
-                    .switchIfEmpty(Mono.defer(() -> renaksiIndividuRepository.save(buildUncheckedRealisasiTarget(req))));
-        } else {
-            return renaksiIndividuRepository
-                    .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndBulan(
-                            req.kodeOpd(), req.nip(), req.kodeRekin(),
-                            req.kodeRenaksi(), req.kodePelaksanaan(),
-                            req.tahun(), req.bulan())
-                    .flatMap(existing -> renaksiIndividuRepository.save(buildUpdatedRealisasiTarget(existing, req)))
-                    .switchIfEmpty(Mono.defer(() -> renaksiIndividuRepository.save(buildUncheckedRealisasiTarget(req))));
-        }
+        return renaksiIndividuRepository
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
+                        req.kodeOpd(), req.nip(), req.kodeRekin(),
+                        req.kodeRenaksi(), req.kodePelaksanaan(),
+                        req.tahun(), req.levelPegawai(), req.bulan())
+                .flatMap(existing -> renaksiIndividuRepository.save(buildUpdatedRealisasiTarget(existing, req)))
+                .switchIfEmpty(Mono.defer(() -> renaksiIndividuRepository.save(buildUncheckedRealisasiTarget(req))));
     }
 
     private RenaksiResponse enrichWithPenetapan(
@@ -189,11 +183,11 @@ public class RenaksiService {
         );
     }
 
-    public Flux<RenaksiIndividu> getAllByNipAndKodeOpdAndTahunAndBulan(String nip, String kodeOpd, String tahun, String bulan) {
-        return renaksiIndividuRepository.findAllByKodeOpdAndNipAndTahunAndBulan(kodeOpd, nip, tahun, bulan);
+    public Flux<RenaksiIndividu> getAllByNipAndKodeOpdAndTahunAndBulanLevelPegawai(String nip, String kodeOpd, String tahun, String levelPegawai, String bulan) {
+        return renaksiIndividuRepository.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulan(kodeOpd, nip, tahun, levelPegawai, bulan);
     }
 
-    public Mono<PenetapanRekinIndividuResponse> searchRealisasi(String kodeOpd, String tahun, String bulan, String levelRole, String nip) {
+    public Mono<PenetapanRekinIndividuResponse> searchRealisasi(String kodeOpd, String tahun, String levelPegawai, String bulan, String levelRole, String nip) {
         java.util.List<String> validRoles = java.util.List.of("LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4");
         if (!validRoles.contains(levelRole.toUpperCase())) {
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "levelRole tidak valid"));
@@ -203,25 +197,25 @@ public class RenaksiService {
 
         return pegawaiClient.findPegawaiByNip(nip)
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
-                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, bulan))
+                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, bulan, levelPegawai))
                 .onErrorResume(e -> {
-                    log.warn("Gagal menghubungi penetapan saat search realisasi nip={}, kodeOpd={}, tahun={}: {}",
+                    log.warn("Gagal menghubungi penetapan saat search realisasi nip={}, kodeOpd={}, tahun={}, levelPegawai={} : {}",
                             nip, kodeOpd, tahun, e.getMessage());
                     return Mono.just(new PenetapanRekinIndividuResponse(
-                            nip, null, kodeOpd, tahunInt, parseInteger(bulan), List.of()
+                            nip, null, kodeOpd, tahunInt, levelPegawai, parseInteger(bulan), List.of()
                     ));
                 });
     }
 
     public Flux<LaporanRealisasiRenaksiIndividuResponse> getLaporanRealisasi(
-            String nip, String kodeOpd, String tahun, JenisLaporan jenisLaporan, String bulan) {
+            String nip, String kodeOpd, String tahun, String levelPegawai, JenisLaporan jenisLaporan, String bulan) {
         Mono<cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData> penetapanMono =
-                penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+                penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai)
                         .onErrorResume(e -> Mono.empty());
 
         return Mono.zip(
                         renaksiIndividuRepository.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
-                        penetapanMono.defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(null, null, null, null, List.of())))
+                        penetapanMono.defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(null, null, null, null, null, List.of())))
                 .flatMapMany(tuple -> {
                     List<RenaksiIndividu> list = tuple.getT1();
                     cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData penetapanData = tuple.getT2();
@@ -259,14 +253,14 @@ public class RenaksiService {
                                     .orElse(0.0);
                         }
 
-                        return new LaporanRealisasiRenaksiIndividuResponse(tahun, kodeOpd, nip,
+                        return new LaporanRealisasiRenaksiIndividuResponse(tahun, levelPegawai, kodeOpd, nip,
                                 namaRenaksi != null ? namaRenaksi : first.kodeRenaksi(), bobotPelaksanaan, jenisLaporan, listData, totalRealisasi);
                     });
                 });
     }
 
     public Flux<LaporanRealisasiRenaksiIndividuResponse> getLaporanRealisasiByOpd(
-            String kodeOpd, String tahun, JenisLaporan jenisLaporan, String bulan, String levelRole, String nip) {
+            String kodeOpd, String tahun, String levelPegawai, JenisLaporan jenisLaporan, String bulan, String levelRole, String nip) {
         java.util.List<String> validRoles = java.util.List.of("LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4");
         if (!validRoles.contains(levelRole.toUpperCase())) {
             return Flux.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "levelRole tidak valid"));
@@ -276,12 +270,12 @@ public class RenaksiService {
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
                 .flatMapMany(pegawai -> {
                     Mono<cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData> penetapanMono =
-                            penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+                            penetapanClient.fetchRekinIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai)
                                     .onErrorResume(e -> Mono.empty());
 
                     return Mono.zip(
                                     renaksiIndividuRepository.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
-                                    penetapanMono.defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(null, null, null, null, List.of())))
+                                    penetapanMono.defaultIfEmpty(new cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData(null, null, null, null, null, List.of())))
                             .flatMapMany(tuple -> {
                                 List<RenaksiIndividu> list = tuple.getT1();
                                 cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData penetapanData = tuple.getT2();
@@ -319,7 +313,7 @@ public class RenaksiService {
                                                 .orElse(0.0);
                                     }
 
-                                    return new LaporanRealisasiRenaksiIndividuResponse(tahun, kodeOpd, first.nip(),
+                                    return new LaporanRealisasiRenaksiIndividuResponse(tahun, levelPegawai, kodeOpd, first.nip(),
                                             namaRenaksi != null ? namaRenaksi : first.kodeRenaksi(), bobotPelaksanaan, jenisLaporan, listData, totalRealisasi);
                                 });
                             });
@@ -419,10 +413,10 @@ public class RenaksiService {
 
     public Mono<RenaksiIndividu> updateFaktorPenunjang(FaktorPenunjangRenaksiRequest req) {
         return renaksiIndividuRepository
-                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndBulan(
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
                         req.kodeOpd(), req.nip(), req.kodeRekin(),
                         req.kodeRenaksi(), req.kodePelaksanaan(),
-                        req.tahun(), req.bulan())
+                        req.tahun(), req.levelPegawai(), req.bulan())
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Data realisasi tidak ditemukan")))
                 .flatMap(existing -> {
                     RenaksiIndividu updated = new RenaksiIndividu(
@@ -432,7 +426,7 @@ public class RenaksiService {
                             existing.kodeRenaksi(),
                             existing.kodePelaksanaan(),
                             existing.realisasi(),
-                            existing.tahun(), existing.bulan(), existing.satuan(), existing.status(),
+                            existing.tahun(), existing.levelPegawai(), existing.bulan(), existing.satuan(), existing.status(),
                             existing.jenisRealisasi(),
                             req.faktorPenunjang(), existing.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(),
                             existing.createdBy(), existing.lastModifiedBy(),
@@ -444,10 +438,10 @@ public class RenaksiService {
 
     public Mono<RenaksiIndividu> updateFaktorPenghambat(FaktorPenghambatRenaksiRequest req) {
         return renaksiIndividuRepository
-                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndBulan(
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
                         req.kodeOpd(), req.nip(), req.kodeRekin(),
                         req.kodeRenaksi(), req.kodePelaksanaan(),
-                        req.tahun(), req.bulan())
+                        req.tahun(), req.levelPegawai(), req.bulan())
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Data realisasi tidak ditemukan")))
                 .flatMap(existing -> {
                     RenaksiIndividu updated = new RenaksiIndividu(
@@ -457,7 +451,7 @@ public class RenaksiService {
                             existing.kodeRenaksi(),
                             existing.kodePelaksanaan(),
                             existing.realisasi(),
-                            existing.tahun(), existing.bulan(), existing.satuan(), existing.status(),
+                            existing.tahun(), existing.levelPegawai(), existing.bulan(), existing.satuan(), existing.status(),
                             existing.jenisRealisasi(),
                             existing.faktorPenunjang(), req.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(),
                             existing.createdBy(), existing.lastModifiedBy(),
@@ -475,7 +469,7 @@ public class RenaksiService {
                 req.kodeRenaksi(),
                 req.kodePelaksanaan(),
                 req.realisasi(),
-                req.tahun(), req.bulan(), req.satuan(), RenaksiStatus.UNCHECKED,
+                req.tahun(), req.bulan(), req.levelPegawai(), req.satuan(), RenaksiStatus.UNCHECKED,
                 req.jenisRealisasi(),
                 existing.faktorPenunjang(), existing.faktorPenghambat(),
                 req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
@@ -492,14 +486,14 @@ public class RenaksiService {
                 req.kodeRenaksi(),
                 req.kodePelaksanaan(),
                 req.realisasi(),
-                req.tahun(), req.bulan(), req.satuan(), RenaksiStatus.UNCHECKED,
+                req.tahun(), req.bulan(), req.levelPegawai(), req.satuan(), RenaksiStatus.UNCHECKED,
                 req.jenisRealisasi(), "", "", req.buktiPendukung(), req.keteranganBuktiPendukung()
         );
     }
 
-    public Mono<cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse> getPenetapanByNip(String nip, String kodeOpd, int tahun, String bulan) {
-        return penetapanClient.fetchRekinIndividu(nip, kodeOpd, tahun)
-                .flatMap(data -> buildResponseWithBulan(data, nip, kodeOpd, tahun, bulan));
+    public Mono<cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse> getPenetapanByNip(String nip, String kodeOpd, int tahun, String bulan, String levelPegawai) {
+        return penetapanClient.fetchRekinIndividu(nip, kodeOpd, tahun, levelPegawai)
+                .flatMap(data -> buildResponseWithBulanAndLevelPegawai(data, nip, kodeOpd, tahun, bulan, levelPegawai));
     }
 
     private cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse.IndikatorPenetapanResponse mapIndikatorToResponse(
@@ -516,16 +510,16 @@ public class RenaksiService {
         );
     }
 
-    private Mono<cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse> buildResponseWithBulan(
+    private Mono<cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse> buildResponseWithBulanAndLevelPegawai(
             cc.kertaskerja.integration.penetapan.rekin.PenetapanRekinIndividu.RekinIndividuData data,
-            String nip, String kodeOpd, int tahun, String bulan
+            String nip, String kodeOpd, int tahun, String bulan, String levelPegawai
     ) {
         String tahunStr = String.valueOf(tahun);
         Flux<RenaksiIndividu> realisasiFlux;
         if (bulan == null || bulan.isBlank()) {
             realisasiFlux = renaksiIndividuRepository.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahunStr);
         } else {
-            realisasiFlux = renaksiIndividuRepository.findAllByKodeOpdAndNipAndTahunAndBulan(kodeOpd, nip, tahunStr, bulan);
+            realisasiFlux = renaksiIndividuRepository.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulan(kodeOpd, nip, tahunStr, levelPegawai, bulan);
         }
 
         return realisasiFlux
@@ -543,7 +537,7 @@ public class RenaksiService {
                         rekins = List.of();
                     }
                     return new cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse(
-                            data.pegawaiId(), data.nama(), data.kodeOpd(), data.tahunAktif(), null, rekins
+                            data.pegawaiId(), data.nama(), data.kodeOpd(), data.tahunAktif(), null, null, rekins
                     );
                 });
     }
@@ -620,5 +614,6 @@ public class RenaksiService {
     private Integer parseInteger(String value) {
         return value == null ? null : Integer.parseInt(value);
     }
+
 }
 

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 
-@Schema(name = "SasaranOpdRequest", description = "Payload untuk membuat/memperbarui realisasi sasaran OPD")
+@Schema(name = "SasaranOpdRequest", description = "Payload untuk membuat atau memperbarui realisasi sasaran OPD")
 public record SasaranOpdRequest(
 
         @NotNull(message = "Kode sasaran OPD tidak boleh kosong")
@@ -29,12 +29,13 @@ public record SasaranOpdRequest(
         @Schema(description = "Nilai realisasi aktual", example = "75.5", minimum = "0")
         Double realisasi,
 
-        @Schema(hidden = true)
+        @Schema(description = "Jenis perhitungan capaian. Jika tidak diisi, sistem menggunakan nilai bawaan.",
+                example = "NAIK", allowableValues = {"NAIK", "TURUN"})
         JenisRealisasi jenisRealisasi,
 
         @NotNull(message = "Tahun harus terdefinisi")
         @NotEmpty(message = "Tahun tidak boleh kosong")
-        @Schema(description = "Tahun realisasi", example = "2025")
+        @Schema(description = "Tahun realisasi", example = "2026")
         String tahun,
 
         @NotNull(message = "Bulan harus terdefinisi")

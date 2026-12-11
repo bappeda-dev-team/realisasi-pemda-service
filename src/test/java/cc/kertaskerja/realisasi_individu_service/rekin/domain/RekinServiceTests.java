@@ -49,6 +49,7 @@ public class RekinServiceTests {
             JenisRealisasi.NAIK,
             "2026",
             "1",
+            "level_1",
             null,
             null
     );
@@ -57,25 +58,25 @@ public class RekinServiceTests {
         var target = new PenetapanRekinIndividu.TargetRekinData(1L, "TAR-1", 2026, targetValue, "%");
         var indikator = new PenetapanRekinIndividu.IndikatorRekinData(1L, "IND-REKIN-001", "Indikator test", List.of(target));
         var rekin = new PenetapanRekinIndividu.RekinData(1L, 1, null, "REKIN-001", "Rekin test", null, 1000L, 1, List.of(indikator), List.of());
-        return new PenetapanRekinIndividu.RekinIndividuData("198012312005011001", "Test User", "1.01.0.00.0.00.01.0000", 2026, List.of(rekin));
+        return new PenetapanRekinIndividu.RekinIndividuData("198012312005011001", "Test User", "1.01.0.00.0.00.01.0000", 2026, "level_1", List.of(rekin));
     }
 
     @Test
     void whenCreateRekinNotExists_thenCreates() {
-        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Mono.empty());
         when(repository.save(ArgumentMatchers.any(RekinIndividu.class)))
                 .thenAnswer(invocation -> {
                     RekinIndividu r = invocation.getArgument(0);
                     return Mono.just(new RekinIndividu(
-                            1L, r.kodeOpd(), r.nip(), r.tahun(), r.bulan(),
+                            1L, r.kodeOpd(), r.nip(), r.tahun(), r.bulan(), r.levelPegawai(),
                             r.kodePkRekin(), r.kodeIndikatorPkRekin(), r.kodeTargetPkRekin(),
                             r.kodeSasaranOpd(),
                             r.realisasi(), r.jenisRealisasi(), r.faktorPenunjang(), r.faktorPenghambat(), r.buktiPendukung(), r.keteranganBuktiPendukung(),
                             null, null, null, null));
                 });
-        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt()))
+        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt(), anyString()))
                 .thenReturn(Mono.just(createPenetapanData(100.0)));
 
         var result = rekinService.createRekin(req);
@@ -97,17 +98,17 @@ public class RekinServiceTests {
     @Test
     void whenCreateRekinExists_thenUpdates() {
         RekinIndividu existing = new RekinIndividu(
-                99L, "1.01.0.00.0.00.01.0000", "198012312005011001", "2025", "1",
+                99L, "1.01.0.00.0.00.01.0000", "198012312005011001", "2026", "1", "level_1",
                 "REKIN-001", "IND-REKIN-001", "TAR-1", null,
                 new BigDecimal("50.0"), JenisRealisasi.NAIK, "", "", "", null,
                 null, null, null, null);
 
-        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Mono.just(existing));
         when(repository.save(ArgumentMatchers.any(RekinIndividu.class)))
                 .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
-        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt()))
+        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt(), anyString()))
                 .thenReturn(Mono.just(createPenetapanData(100.0)));
 
         var result = rekinService.createRekin(req);
@@ -126,20 +127,20 @@ public class RekinServiceTests {
 
     @Test
     void whenPenetapanEmpty_thenReturnsResponseWithoutCapaian() {
-        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Mono.empty());
         when(repository.save(ArgumentMatchers.any(RekinIndividu.class)))
                 .thenAnswer(invocation -> {
                     RekinIndividu r = invocation.getArgument(0);
                     return Mono.just(new RekinIndividu(
-                            1L, r.kodeOpd(), r.nip(), r.tahun(), r.bulan(),
+                            1L, r.kodeOpd(), r.nip(), r.tahun(), r.bulan(), r.levelPegawai(),
                             r.kodePkRekin(), r.kodeIndikatorPkRekin(), r.kodeTargetPkRekin(),
                             r.kodeSasaranOpd(),
                             r.realisasi(), r.jenisRealisasi(), r.faktorPenunjang(), r.faktorPenghambat(), r.buktiPendukung(), r.keteranganBuktiPendukung(),
                             null, null, null, null));
                 });
-        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt()))
+        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt(), anyString()))
                 .thenReturn(Mono.empty());
 
         var result = rekinService.createRekin(req);
@@ -158,17 +159,17 @@ public class RekinServiceTests {
     void whenUpdateFaktorPenunjang_thenUpdates() {
         var faktorReq = new FaktorPenunjangRekinRequest(
                 "1.01.0.00.0.00.01.0000", "198012312005011001",
-                "2026", "1", "REKIN-001", "IND-REKIN-001", "TAR-1",
+                "2026", "1", "level_1", "REKIN-001", "IND-REKIN-001", "TAR-1",
                 "Kerjasama tim");
 
         RekinIndividu existing = new RekinIndividu(
-                1L, "1.01.0.00.0.00.01.0000", "198012312005011001", "2026", "1",
+                1L, "1.01.0.00.0.00.01.0000", "198012312005011001", "2026", "1", "level_1",
                 "REKIN-001", "IND-REKIN-001", "TAR-1", null,
                 new BigDecimal("75.5"), JenisRealisasi.NAIK, "", "", "", null,
                 null, null, null, null);
 
-        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Mono.just(existing));
         when(repository.save(ArgumentMatchers.any(RekinIndividu.class)))
                 .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
@@ -186,11 +187,11 @@ public class RekinServiceTests {
     void whenUpdateFaktorPenghambatNotFound_thenError() {
         var faktorReq = new FaktorPenghambatRekinRequest(
                 "1.01.0.00.0.00.01.0000", "198012312005011001",
-                "2026", "1", "REKIN-001", "IND-REKIN-001", "TAR-1",
+                "2026", "1", "level_1", "REKIN-001", "IND-REKIN-001", "TAR-1",
                 "Perubahan prioritas");
 
-        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Mono.empty());
 
         var result = rekinService.updateFaktorPenghambat(faktorReq);
@@ -207,43 +208,44 @@ public class RekinServiceTests {
         String kodeOpd = "1.01.0.00.0.00.01.0000";
         String tahun = "2026";
         String bulan = "1";
+        String levelPegawai = "level_1";
 
         RekinIndividu r1 = RekinIndividu.of(
-                kodeOpd, "198012312005011001", "2026", "1",
+                kodeOpd, "198012312005011001", "2026", "1", "level_1",
                 "REKIN-001", "IND-REKIN-001", "TAR-1", "SAS-001",
                 BigDecimal.valueOf(75.5), JenisRealisasi.NAIK, "", "", "", null);
 
-        when(repository.findAllByKodeOpdAndTahunAndBulan(kodeOpd, tahun, bulan))
+        when(repository.findAllByKodeOpdAndTahunAndBulanAndLevelPegawai(kodeOpd, tahun, bulan, levelPegawai))
                 .thenReturn(Flux.just(r1));
-        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt()))
+        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt(), anyString()))
                 .thenReturn(Mono.empty());
 
-        var result = rekinService.getAllByKodeOpdAndTahunAndBulan(kodeOpd, tahun, bulan);
+        var result = rekinService.getAllByKodeOpdAndTahunAndBulanAndLevelPegawai(kodeOpd, tahun, bulan, levelPegawai);
 
         StepVerifier.create(result)
                 .expectNextMatches(r -> 
                         r.kodeOpd().equals(r1.kodeOpd()) && r.nip().equals(r1.nip()))
                 .verifyComplete();
 
-        verify(repository, times(1)).findAllByKodeOpdAndTahunAndBulan(kodeOpd, tahun, bulan);
+        verify(repository, times(1)).findAllByKodeOpdAndTahunAndBulanAndLevelPegawai(kodeOpd, tahun, bulan, levelPegawai);
     }
 
     @Test
     void whenCreateRekinWithKodeSasaranOpd_thenSyncsToSasaranOpd() {
-        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Mono.empty());
         when(repository.save(ArgumentMatchers.any(RekinIndividu.class)))
                 .thenAnswer(invocation -> {
                     RekinIndividu r = invocation.getArgument(0);
                     return Mono.just(new RekinIndividu(
-                            1L, r.kodeOpd(), r.nip(), r.tahun(), r.bulan(),
+                            1L, r.kodeOpd(), r.nip(), r.tahun(), r.bulan(), r.levelPegawai(),
                             r.kodePkRekin(), r.kodeIndikatorPkRekin(), r.kodeTargetPkRekin(),
                             r.kodeSasaranOpd(),
                             r.realisasi(), r.jenisRealisasi(), r.faktorPenunjang(), r.faktorPenghambat(), r.buktiPendukung(), r.keteranganBuktiPendukung(),
                             null, null, null, null));
                 });
-        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt()))
+        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt(), anyString()))
                 .thenReturn(Mono.empty());
         when(sasaranOpdService.syncRealisasiFromRekin(
                 eq(req.kodeOpd()), eq(req.tahun()), eq(req.bulan()),
@@ -276,18 +278,19 @@ public class RekinServiceTests {
                 JenisRealisasi.NAIK,
                 "2026",
                 "1",
+                "level_1",
                 null,
                 null
         );
 
-        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
+        when(repository.findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(Mono.empty());
         when(repository.save(ArgumentMatchers.any(RekinIndividu.class)))
                 .thenAnswer(invocation -> {
                     RekinIndividu r = invocation.getArgument(0);
                     return Mono.just(new RekinIndividu(
-                            1L, r.kodeOpd(), r.nip(), r.tahun(), r.bulan(),
+                            1L, r.kodeOpd(), r.nip(), r.tahun(), r.bulan(), r.levelPegawai(),
                             r.kodePkRekin(), r.kodeIndikatorPkRekin(), r.kodeTargetPkRekin(),
                             r.kodeSasaranOpd(),
                             r.realisasi(), r.jenisRealisasi(), r.faktorPenunjang(), r.faktorPenghambat(), r.buktiPendukung(), r.keteranganBuktiPendukung(),
@@ -297,9 +300,9 @@ public class RekinServiceTests {
         var target = new PenetapanRekinIndividu.TargetRekinData(1L, "TAR-1", 2026, 100.0, "%");
         var indikator = new PenetapanRekinIndividu.IndikatorRekinData(1L, "IND-REKIN-001", "Indikator test", List.of(target));
         var rekin = new PenetapanRekinIndividu.RekinData(1L, 1, "SAS-FROM-PENETAPAN", "REKIN-001", "Rekin test", null, 1000L, 1, List.of(indikator), List.of());
-        var penetapanData = new PenetapanRekinIndividu.RekinIndividuData("198012312005011001", "Test User", "1.01.0.00.0.00.01.0000", 2026, List.of(rekin));
+        var penetapanData = new PenetapanRekinIndividu.RekinIndividuData("198012312005011001", "Test User", "1.01.0.00.0.00.01.0000", 2026, "level_1", List.of(rekin));
 
-        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt()))
+        when(penetapanClient.fetchRekinIndividu(anyString(), anyString(), anyInt(), anyString()))
                 .thenReturn(Mono.just(penetapanData));
         when(sasaranOpdService.syncRealisasiFromRekin(
                 eq(reqWithoutSasaran.kodeOpd()), eq(reqWithoutSasaran.tahun()), eq(reqWithoutSasaran.bulan()),

@@ -76,7 +76,7 @@ public class SasaranOpdController {
     }
 
     @PostMapping("/faktor-penunjang")
-    @Operation(summary = "Perbarui faktor penunjang sasaran OPD", description = "Memperbarui hanya field faktor_penunjang pada record yang cocok dengan composite key (kodeOpd, kodeSasaranOpd, kodeIndikator, kodeTarget, tahun, bulan).")
+    @Operation(summary = "Faktor penunjang sasaran OPD", description = "Memperbarui hanya field faktor_penunjang pada record yang cocok dengan composite key (kodeOpd, kodeSasaranOpd, kodeIndikator, kodeTarget, tahun, bulan).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = SasaranOpd.class))),
             @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),
@@ -91,7 +91,7 @@ public class SasaranOpdController {
     }
 
     @PostMapping("/faktor-penghambat")
-    @Operation(summary = "Perbarui faktor penghambat sasaran OPD", description = "Memperbarui hanya field faktor_penghambat pada record yang cocok dengan composite key (kodeOpd, kodeSasaranOpd, kodeIndikator, kodeTarget, tahun, bulan).")
+    @Operation(summary = "Faktor penghambat sasaran OPD", description = "Memperbarui hanya field faktor_penghambat pada record yang cocok dengan composite key (kodeOpd, kodeSasaranOpd, kodeIndikator, kodeTarget, tahun, bulan).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = SasaranOpd.class))),
             @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),

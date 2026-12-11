@@ -15,6 +15,7 @@ public record RekinResponse(
 
         String nip,
         String tahun,
+        String levelPegawai,
         String bulan,
 
         @JsonProperty("kode_pk_rekin")
@@ -67,7 +68,7 @@ public record RekinResponse(
 ) {
     public static RekinResponse from(RekinIndividu entity, Double target, Double capaian, String keteranganCapaian) {
         return new RekinResponse(
-                entity.id(), entity.kodeOpd(), entity.nip(), entity.tahun(), entity.bulan(),
+                entity.id(), entity.kodeOpd(), entity.nip(), entity.tahun(), entity.levelPegawai(), entity.bulan(),
                 entity.kodePkRekin(), entity.kodeIndikatorPkRekin(), entity.kodeTargetPkRekin(),
                 entity.kodeSasaranOpd(),
                 entity.realisasi(), entity.jenisRealisasi(),

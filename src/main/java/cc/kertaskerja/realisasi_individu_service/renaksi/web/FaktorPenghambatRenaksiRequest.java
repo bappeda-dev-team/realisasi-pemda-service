@@ -26,6 +26,9 @@ public record FaktorPenghambatRenaksiRequest(
         @Schema(description = "Bulan realisasi", example = "Januari")
         String bulan,
 
+        @Schema(description = "Level Pegawai realisasi", example = "level_1")
+        String levelPegawai,
+
         @NotNull(message = "Kode rekin tidak boleh kosong")
         @NotEmpty(message = "Kode rekin tidak boleh kosong")
         @Schema(description = "Kode rekin", example = "REKIN-001")

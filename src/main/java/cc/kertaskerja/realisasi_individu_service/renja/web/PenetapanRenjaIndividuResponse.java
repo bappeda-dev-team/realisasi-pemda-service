@@ -9,6 +9,7 @@ public record PenetapanRenjaIndividuResponse(
         String nama,
         @JsonProperty("kode_opd") String kodeOpd,
         @JsonProperty("tahun_aktif") Integer tahunAktif,
+        @JsonProperty("level_pegawai") String levelPegawai,
         Integer bulan,
         List<RenjaPenetapanResponse> renjas
 ) {

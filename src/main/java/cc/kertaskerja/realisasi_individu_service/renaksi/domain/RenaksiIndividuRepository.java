@@ -7,7 +7,7 @@ import reactor.core.publisher.Mono;
 public interface RenaksiIndividuRepository extends ReactiveCrudRepository<RenaksiIndividu, Long> {
     Flux<RenaksiIndividu> findAllByKodeOpdAndNipAndKodeRekin(String kodeOpd, String nip, String kodeRekin);
 
-    Flux<RenaksiIndividu> findAllByKodeOpdAndNipAndTahunAndBulan(String kodeOpd, String nip, String tahun, String bulan);
+    Flux<RenaksiIndividu> findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulan(String kodeOpd, String nip, String tahun, String levelPegawai, String bulan);
 
     Flux<RenaksiIndividu> findAllByKodeOpdAndTahunAndBulan(String kodeOpd, String tahun, String bulan);
 
@@ -15,13 +15,13 @@ public interface RenaksiIndividuRepository extends ReactiveCrudRepository<Renaks
 
     Flux<RenaksiIndividu> findAllByKodeOpdAndTahun(String kodeOpd, String tahun);
 
-    Flux<RenaksiIndividu> findAllByKodeOpdAndNipAndKodeRekinAndTahunAndBulan(
-            String kodeOpd, String nip, String kodeRekin, String tahun, String bulan
+    Flux<RenaksiIndividu> findAllByKodeOpdAndNipAndKodeRekinAndTahunAndLevelPegawaiAndBulan(
+            String kodeOpd, String nip, String kodeRekin, String tahun, String levelPegawai, String bulan
     );
 
-    Mono<RenaksiIndividu> findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndBulan(
+    Mono<RenaksiIndividu> findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
             String kodeOpd, String nip, String kodeRekin,
             String kodeRenaksi, String kodePelaksanaan,
-            String tahun, String bulan
+            String tahun, String levelPegawai, String bulan
     );
 }

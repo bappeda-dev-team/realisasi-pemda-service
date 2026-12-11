@@ -34,55 +34,10 @@ public class RekinControllerWebFluxTests {
     private RekinService rekinService;
 
     @Test
-    void whenGetPenetapanByNipTahun_thenReturnsPenetapanData() {
+    void whenGetPenetapanWithBulanLevelPegawai_thenIncludesRealisasi() {
         var response = new PenetapanRekinIndividuResponse(
                 "198012312005011001", "MATILDA DEW -, S.Sos",
-                "8.01.0.00.0.00.01.0000", 2026, null,
-                List.of(new PenetapanRekinIndividuResponse.RekinPenetapanResponse(
-                        1L, null, "REKIN-PEG-2026-33475",
-                        "Peningkatan Pembinaan", null, 5,
-                        List.of(new PenetapanRekinIndividuResponse.IndikatorPenetapanResponse(
-                                1L, "IND-REKIN-87169", "Persentase terlaksananya",
-                                List.of(new PenetapanRekinIndividuResponse.TargetPenetapanResponse(
-                                        1L, "TRGT-IND-REKIN-66602", 2026, 100.0, "%",
-                                        null, null, null, null, null, null, null, null
-                                ))
-                        )),
-                        List.of()
-                ))
-        );
-
-        when(rekinService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq(null)))
-                .thenReturn(Mono.just(response));
-
-        webTestClient
-                .mutateWith(csrf())
-                .mutateWith(SecurityMockServerConfigurers.mockJwt()
-                        .authorities(new SimpleGrantedAuthority("ROLE_ADMIN_OPD")))
-                .get()
-                .uri("/rekin/nip/198012312005011001/kodeOpd/8.01.0.00.0.00.01.0000/tahun/2026/penetapan")
-                .exchange()
-                .expectStatus().is2xxSuccessful()
-                .expectBody(PenetapanRekinIndividuResponse.class)
-                .consumeWith(result -> {
-                    var body = result.getResponseBody();
-                    Assertions.assertNotNull(body);
-                    Assertions.assertEquals("198012312005011001", body.pegawaiId());
-                    Assertions.assertEquals("MATILDA DEW -, S.Sos", body.nama());
-                    Assertions.assertEquals("8.01.0.00.0.00.01.0000", body.kodeOpd());
-                    Assertions.assertEquals(2026, body.tahunAktif());
-                    Assertions.assertNull(body.bulan());
-                    Assertions.assertNotNull(body.rekins());
-                    Assertions.assertEquals(1, body.rekins().size());
-                    Assertions.assertEquals("REKIN-PEG-2026-33475", body.rekins().getFirst().kodePk());
-                });
-    }
-
-    @Test
-    void whenGetPenetapanWithBulan_thenIncludesRealisasi() {
-        var response = new PenetapanRekinIndividuResponse(
-                "198012312005011001", "MATILDA DEW -, S.Sos",
-                "8.01.0.00.0.00.01.0000", 2026, 1,
+                "8.01.0.00.0.00.01.0000", 2026, "level_1", 1,
                 List.of(new PenetapanRekinIndividuResponse.RekinPenetapanResponse(
                         1L, null, "REKIN-PEG-2026-33475",
                         "Peningkatan Pembinaan", null, 5,
@@ -97,7 +52,7 @@ public class RekinControllerWebFluxTests {
                 ))
         );
 
-        when(rekinService.getPenetapanByNip(eq("198012312005011001"), eq("8.01.0.00.0.00.01.0000"), eq(2026), eq("1")))
+        when(rekinService.getPenetapanByNip(eq("198012312005011001"), eq("8.01.0.00.0.00.01.0000"), eq(2026), eq("level_1"), eq("1")))
                 .thenReturn(Mono.just(response));
 
         webTestClient
@@ -105,7 +60,7 @@ public class RekinControllerWebFluxTests {
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
                         .authorities(new SimpleGrantedAuthority("ROLE_ADMIN_OPD")))
                 .get()
-                .uri("/rekin/nip/198012312005011001/kodeOpd/8.01.0.00.0.00.01.0000/tahun/2026/penetapan?bulan=1")
+                .uri("/rekin/nip/198012312005011001/kodeOpd/8.01.0.00.0.00.01.0000/tahun/2026/levelPegawai/level_1/penetapan?bulan=1")
                 .exchange()
                 .expectStatus().is2xxSuccessful()
                 .expectBody(PenetapanRekinIndividuResponse.class)
@@ -130,13 +85,14 @@ public class RekinControllerWebFluxTests {
                 "TAR-1",
                 new BigDecimal("75.5"),
                 JenisRealisasi.NAIK,
-                "2025",
-                "01",
+                "2026",
+                "level_1",
+                "1",
                 null, null
         );
 
         RekinResponse result = new RekinResponse(
-                1L, request.kodeOpd(), request.nip(), request.tahun(), request.bulan(),
+                1L, request.kodeOpd(), request.nip(), request.tahun(), request.levelPegawai(), request.bulan(),
                 request.kodePkRekin(), request.kodeIndikatorPKrekin(), request.kodeTargetPKrekin(),
                 request.kodeSasaranOpd(),
                 request.realisasi(), request.jenisRealisasi(), "", "", null,
@@ -168,13 +124,14 @@ public class RekinControllerWebFluxTests {
                 "TAR-1",
                 new BigDecimal("75.5"),
                 JenisRealisasi.NAIK,
-                "2025",
-                "01",
+                "2026",
+                "1",
+                "level_1",
                 null, null
         );
 
         RekinResponse result = new RekinResponse(
-                1L, request.kodeOpd(), request.nip(), request.tahun(), request.bulan(),
+                1L, request.kodeOpd(), request.nip(), request.tahun(), request.levelPegawai(), request.bulan(),
                 request.kodePkRekin(), request.kodeIndikatorPKrekin(), request.kodeTargetPKrekin(),
                 request.kodeSasaranOpd(),
                 request.realisasi(), request.jenisRealisasi(), "", "", null,

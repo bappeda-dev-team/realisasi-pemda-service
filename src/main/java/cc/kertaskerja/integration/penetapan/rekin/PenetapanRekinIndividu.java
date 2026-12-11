@@ -11,6 +11,7 @@ public class PenetapanRekinIndividu {
             String nama,
             @JsonProperty("kode_opd") String kodeOpd,
             @JsonProperty("tahun_aktif") Integer tahunAktif,
+            @JsonProperty("level_pegawai") String levelPegawai,
             List<RekinData> rekins
     ) {
         public RekinIndividuData {
