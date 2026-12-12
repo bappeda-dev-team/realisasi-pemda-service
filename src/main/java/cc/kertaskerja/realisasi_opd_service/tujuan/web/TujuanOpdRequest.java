@@ -24,7 +24,6 @@ public record TujuanOpdRequest(
         @Schema(description = "Kode target tujuan OPD", example = "KODE-TAR-TUJ-OPD-001")
         String kodeTarget,
 
-        @NotNull(message = "Realisasi harus terdefinisi")
         @PositiveOrZero(message = "Realisasi tidak boleh negatif")
         @Schema(description = "Nilai realisasi aktual", example = "75.5", minimum = "0")
         Double realisasi,

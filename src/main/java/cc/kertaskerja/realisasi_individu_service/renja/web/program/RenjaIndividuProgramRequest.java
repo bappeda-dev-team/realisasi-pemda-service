@@ -43,7 +43,7 @@ public record RenjaIndividuProgramRequest(
         @Schema(description = "Kode pagu", example = "PAGU-001")
         String kodePagu,
 
-        @NotNull(message = "Realisasi harus terdefinisi") @PositiveOrZero(message = "Realisasi tidak boleh negatif")
+        @PositiveOrZero(message = "Realisasi tidak boleh negatif")
         @Schema(description = "Nilai realisasi aktual", example = "70", minimum = "0")
         Double realisasi,
 

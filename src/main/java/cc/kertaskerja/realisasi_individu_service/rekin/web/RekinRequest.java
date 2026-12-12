@@ -38,7 +38,6 @@ public record RekinRequest(
         @Schema(description = "Kode target", example = "TRGT-IND-REKIN-66602")
         String kodeTargetPKrekin,
 
-        @NotNull(message = "Realisasi harus terdefinisi")
         @Schema(description = "Nilai realisasi aktual", example = "70")
         BigDecimal realisasi,
 

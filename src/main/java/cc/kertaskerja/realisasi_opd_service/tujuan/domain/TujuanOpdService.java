@@ -211,7 +211,7 @@ public class TujuanOpdService {
                         new TujuanOpd(
                                 existing.id(), req.kodeOpd(), req.tahun(), req.bulan(),
                                 req.kodeTujuanOpd(), req.kodeIndikator(), req.kodeTarget(),
-                                BigDecimal.valueOf(req.realisasi()),
+                                req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null,
                                 jenisRealisasi,
                                 existing.faktorPenunjang(), existing.faktorPenghambat(),
                                 bukti != null && !bukti.isBlank() ? bukti : existing.buktiPendukung(),
@@ -221,7 +221,7 @@ public class TujuanOpdService {
                         TujuanOpd.of(
                                 req.kodeOpd(), req.tahun(), req.bulan(),
                                 req.kodeTujuanOpd(), req.kodeIndikator(), req.kodeTarget(),
-                                BigDecimal.valueOf(req.realisasi()),
+                                 req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null,
                                 jenisRealisasi, bukti, req.keteranganBuktiPendukung()))));
     }
 

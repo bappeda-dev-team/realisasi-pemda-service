@@ -26,7 +26,6 @@ public record SasaranRequest(
         @Schema(description = "Kode target indikator", example = "TAR-1")
         String kodeTarget,
 
-        @NotNull(message = "Realisasi harus terdefinisi")
         @PositiveOrZero(message = "Realisasi tidak boleh negatif")
         @Schema(description = "Nilai realisasi aktual", example = "80.2", minimum = "0")
         Double realisasi,
