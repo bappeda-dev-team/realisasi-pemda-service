@@ -36,7 +36,7 @@ public class RenjaIndividuControllerWebFluxTests {
     void whenGetPenetapanByNipAndTahun_thenReturnsPenetapanData() {
         var response = new PenetapanRenjaIndividuResponse(
                 "198701252015051001", "PAULUS NUGROHO UTOMO S.Sos",
-                "8.01.0.00.0.00.01.0000", 2026, null,
+                 "8.01.0.00.0.00.01.0000", 2026, "level_1", null,
                 List.of(new PenetapanRenjaIndividuResponse.RenjaPenetapanResponse(
                         4L, "REKIN-PEG-2026-94919", 6, "198701252015051001", "PAULUS NUGROHO UTOMO S.Sos",
                         "8.01.03", "PROGRAM PENINGKATAN PERAN PARTAI POLITIK", "PAGU-PRG-8.01.03-2026-programs", 751383784L,
@@ -52,7 +52,7 @@ public class RenjaIndividuControllerWebFluxTests {
                 ))
         );
 
-        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq(null)))
+        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq("level_1"), isNull()))
                 .thenReturn(Mono.just(response));
 
         webTestClient
@@ -60,7 +60,7 @@ public class RenjaIndividuControllerWebFluxTests {
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
                         .authorities(new SimpleGrantedAuthority("ROLE_ADMIN_OPD")))
                 .get()
-                .uri("/renja_individu/program/kodeOpd/8.01.0.00.0.00.01.0000/nip/198701252015051001/tahun/2026/penetapan")
+                 .uri("/renja_individu/program/kodeOpd/8.01.0.00.0.00.01.0000/nip/198701252015051001/tahun/2026/levelPegawai/level_1/penetapan")
                 .exchange()
                 .expectStatus().is2xxSuccessful()
                 .expectBody(PenetapanRenjaIndividuResponse.class)
@@ -76,11 +76,11 @@ public class RenjaIndividuControllerWebFluxTests {
     void whenGetPenetapanByNipAndTahunWithBulan_thenReturnsPenetapanData() {
         var response = new PenetapanRenjaIndividuResponse(
                 "198701252015051001", "PAULUS NUGROHO UTOMO S.Sos",
-                "8.01.0.00.0.00.01.0000", 2026, 1,
+                 "8.01.0.00.0.00.01.0000", 2026, "level_1", 1,
                 List.of()
         );
 
-        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq("1")))
+        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq("level_1"), eq("1")))
                 .thenReturn(Mono.just(response));
 
         webTestClient
@@ -88,7 +88,7 @@ public class RenjaIndividuControllerWebFluxTests {
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
                         .authorities(new SimpleGrantedAuthority("ROLE_ADMIN_OPD")))
                 .get()
-                .uri("/renja_individu/program/kodeOpd/8.01.0.00.0.00.01.0000/nip/198701252015051001/tahun/2026/penetapan?bulan=1")
+                 .uri("/renja_individu/program/kodeOpd/8.01.0.00.0.00.01.0000/nip/198701252015051001/tahun/2026/levelPegawai/level_1/penetapan?bulan=1")
                 .exchange()
                 .expectStatus().is2xxSuccessful()
                 .expectBody(PenetapanRenjaIndividuResponse.class)
@@ -104,11 +104,11 @@ public class RenjaIndividuControllerWebFluxTests {
     void whenGetPenetapanKegiatanByNipAndTahun_thenReturnsPenetapanData() {
         var response = new PenetapanRenjaIndividuResponse(
                 "198701252015051001", "PAULUS NUGROHO UTOMO S.Sos",
-                "8.01.0.00.0.00.01.0000", 2026, 1,
+                 "8.01.0.00.0.00.01.0000", 2026, "level_1", 1,
                 List.of()
         );
 
-        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq("1")))
+        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq("level_1"), eq("1")))
                 .thenReturn(Mono.just(response));
 
         webTestClient
@@ -116,7 +116,7 @@ public class RenjaIndividuControllerWebFluxTests {
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
                         .authorities(new SimpleGrantedAuthority("ROLE_ADMIN_OPD")))
                 .get()
-                .uri("/renja_individu/kegiatan/kodeOpd/8.01.0.00.0.00.01.0000/nip/198701252015051001/tahun/2026/penetapan?bulan=1")
+                 .uri("/renja_individu/kegiatan/kodeOpd/8.01.0.00.0.00.01.0000/nip/198701252015051001/tahun/2026/levelPegawai/level_1/penetapan?bulan=1")
                 .exchange()
                 .expectStatus().is2xxSuccessful()
                 .expectBody(PenetapanRenjaIndividuResponse.class)
@@ -132,11 +132,11 @@ public class RenjaIndividuControllerWebFluxTests {
     void whenGetPenetapanSubKegiatanByNipAndTahun_thenReturnsPenetapanData() {
         var response = new PenetapanRenjaIndividuResponse(
                 "198701252015051001", "PAULUS NUGROHO UTOMO S.Sos",
-                "8.01.0.00.0.00.01.0000", 2026, 1,
+                 "8.01.0.00.0.00.01.0000", 2026, "level_1", 1,
                 List.of()
         );
 
-        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq("1")))
+        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq("level_1"), eq("1")))
                 .thenReturn(Mono.just(response));
 
         webTestClient
@@ -144,7 +144,7 @@ public class RenjaIndividuControllerWebFluxTests {
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
                         .authorities(new SimpleGrantedAuthority("ROLE_ADMIN_OPD")))
                 .get()
-                .uri("/renja_individu/subkegiatan/kodeOpd/8.01.0.00.0.00.01.0000/nip/198701252015051001/tahun/2026/penetapan?bulan=1")
+                 .uri("/renja_individu/subkegiatan/kodeOpd/8.01.0.00.0.00.01.0000/nip/198701252015051001/tahun/2026/levelPegawai/level_1/penetapan?bulan=1")
                 .exchange()
                 .expectStatus().is2xxSuccessful()
                 .expectBody(PenetapanRenjaIndividuResponse.class)
@@ -160,13 +160,13 @@ public class RenjaIndividuControllerWebFluxTests {
     void whenSyncRenjaIndividu_thenReturnsPenetapanData() {
         var response = new PenetapanRenjaIndividuResponse(
                 "198701252015051001", "PAULUS NUGROHO UTOMO S.Sos",
-                "8.01.0.00.0.00.01.0000", 2026, null,
+                 "8.01.0.00.0.00.01.0000", 2026, "level_1", null,
                 List.of()
         );
 
-        when(renjaIndividuService.syncPenetapanRenjaIndividu(anyString(), anyString(), anyInt()))
+        when(renjaIndividuService.syncPenetapanRenjaIndividu(anyString(), anyString(), anyInt(), eq("level_1")))
                 .thenReturn(Mono.just("SUCCESS"));
-        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq(null)))
+        when(renjaIndividuService.getPenetapanByNip(anyString(), anyString(), anyInt(), eq("level_1"), isNull()))
                 .thenReturn(Mono.just(response));
 
         webTestClient
@@ -174,7 +174,7 @@ public class RenjaIndividuControllerWebFluxTests {
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
                         .authorities(new SimpleGrantedAuthority("level_2")))
                 .post()
-                .uri("/renja_individu/nip/198701252015051001/kodeOpd/8.01.0.00.0.00.01.0000/tahun/2026/sync/penetapan")
+                 .uri("/renja_individu/nip/198701252015051001/kodeOpd/8.01.0.00.0.00.01.0000/tahun/2026/levelPegawai/level_1/sync/penetapan")
                 .exchange()
                 .expectStatus().is2xxSuccessful()
                 .expectBody(PenetapanRenjaIndividuResponse.class)

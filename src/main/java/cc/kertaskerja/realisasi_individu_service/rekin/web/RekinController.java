@@ -71,7 +71,7 @@ public class RekinController {
             @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip,
             @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
             @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
-            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @RequestParam(required = false) String levelPegawai,
+            @Parameter(description = "Level Pegawai", example = "level_1") @PathVariable String levelPegawai,
             @Parameter(description = "Bulan (1-12) (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");

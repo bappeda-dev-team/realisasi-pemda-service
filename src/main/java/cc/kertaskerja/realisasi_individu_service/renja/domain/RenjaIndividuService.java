@@ -148,7 +148,7 @@ public class RenjaIndividuService {
                 req.kodeIndikator(),
                 req.kodeTarget(),
                 req.kodePagu(),
-                BigDecimal.valueOf(req.realisasi())
+                 req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null
         );
         if (syncMono == null) {
             return Mono.just(response);
@@ -173,7 +173,7 @@ public class RenjaIndividuService {
                 req.kodeIndikator(),
                 req.kodeTarget(),
                 req.kodePagu(),
-                BigDecimal.valueOf(req.realisasi())
+                 req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null
         );
         if (syncMono == null) {
             return Mono.just(response);
@@ -198,8 +198,8 @@ public class RenjaIndividuService {
                 req.kodeIndikator(),
                 req.kodeTarget(),
                 req.kodePagu(),
-                BigDecimal.valueOf(req.realisasiTarget()),
-                BigDecimal.valueOf(req.realisasiPagu())
+                 req.realisasiTarget() != null ? BigDecimal.valueOf(req.realisasiTarget()) : null,
+                 req.realisasiPagu() != null ? BigDecimal.valueOf(req.realisasiPagu()) : null
         );
         if (syncMono == null) {
             return Mono.just(response);
@@ -685,7 +685,7 @@ public class RenjaIndividuService {
                         existing.kodeProgram(),
                         existing.kodeIndikator(),
                         existing.kodeTarget(), existing.kodePagu(),
-                        BigDecimal.valueOf(req.realisasi()), jenisRealisasi,
+                         req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
                         existing.faktorPenunjang(), existing.faktorPenghambat(),
                         req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
                         req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
@@ -698,7 +698,7 @@ public class RenjaIndividuService {
                         req.kodeProgram(),
                         req.kodeIndikator(),
                         req.kodeTarget(), kodePagu,
-                        BigDecimal.valueOf(req.realisasi()), jenisRealisasi,
+                         req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
                         "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(),
                         null, null, null, null))));
     }
@@ -716,7 +716,7 @@ public class RenjaIndividuService {
                         existing.kodeKegiatan(),
                         existing.kodeIndikator(),
                         existing.kodeTarget(), existing.kodePagu(),
-                        BigDecimal.valueOf(req.realisasi()), jenisRealisasi,
+                         req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
                         existing.faktorPenunjang(), existing.faktorPenghambat(),
                         req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
                         req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
@@ -729,7 +729,7 @@ public class RenjaIndividuService {
                         req.kodeKegiatan(),
                         req.kodeIndikator(),
                         req.kodeTarget(), kodePagu,
-                        BigDecimal.valueOf(req.realisasi()), jenisRealisasi,
+                         req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
                         "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(),
                         null, null, null, null))));
     }
@@ -747,7 +747,8 @@ public class RenjaIndividuService {
                         existing.kodeSubKegiatan(),
                         existing.kodeIndikator(),
                         existing.kodeTarget(), existing.kodePagu(),
-                        BigDecimal.valueOf(req.realisasiTarget()), BigDecimal.valueOf(req.realisasiPagu()),
+                         req.realisasiTarget() != null ? BigDecimal.valueOf(req.realisasiTarget()) : null,
+                         req.realisasiPagu() != null ? BigDecimal.valueOf(req.realisasiPagu()) : null,
                         jenisRealisasi,
                         existing.faktorPenunjang(), existing.faktorPenghambat(),
                         req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
@@ -761,7 +762,8 @@ public class RenjaIndividuService {
                         req.kodeSubKegiatan(),
                         req.kodeIndikator(),
                         req.kodeTarget(), kodePagu,
-                        BigDecimal.valueOf(req.realisasiTarget()), BigDecimal.valueOf(req.realisasiPagu()),
+                         req.realisasiTarget() != null ? BigDecimal.valueOf(req.realisasiTarget()) : null,
+                         req.realisasiPagu() != null ? BigDecimal.valueOf(req.realisasiPagu()) : null,
                         jenisRealisasi,
                         "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(),
                         null, null, null, null))));

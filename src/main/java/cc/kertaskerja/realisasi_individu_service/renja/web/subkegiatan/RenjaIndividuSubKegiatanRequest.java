@@ -44,12 +44,12 @@ public record RenjaIndividuSubKegiatanRequest(
         @Schema(description = "Kode pagu", example = "PAGU-001")
         String kodePagu,
 
-        @NotNull(message = "Realisasi target harus terdefinisi") @PositiveOrZero(message = "Realisasi target tidak boleh negatif")
+        @PositiveOrZero(message = "Realisasi target tidak boleh negatif")
         @JsonProperty("realisasi_target")
         @Schema(description = "Nilai realisasi target", example = "70", minimum = "0")
         Double realisasiTarget,
 
-        @NotNull(message = "Realisasi pagu harus terdefinisi") @PositiveOrZero(message = "Realisasi pagu tidak boleh negatif")
+        @PositiveOrZero(message = "Realisasi pagu tidak boleh negatif")
         @JsonProperty("realisasi_pagu")
         @Schema(description = "Nilai realisasi pagu", example = "10000000", minimum = "0")
         Double realisasiPagu,

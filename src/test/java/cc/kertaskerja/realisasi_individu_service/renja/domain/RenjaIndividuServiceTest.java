@@ -65,13 +65,13 @@ class RenjaIndividuServiceTest {
         when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .thenReturn(Mono.just(createPenetapanData()));
 
-        StepVerifier.create(renjaIndividuService.getPenetapanByNip("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, null))
+        StepVerifier.create(renjaIndividuService.getPenetapanByNip("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1", null))
                 .assertNext(res -> {
                     assertEquals("198701252015051001", res.pegawaiId());
                     assertEquals("PAULUS", res.nama());
                     assertEquals("8.01.0.00.0.00.01.0000", res.kodeOpd());
                     assertEquals(2026, res.tahunAktif());
-                    assertEquals("level_1", res.lev);
+                    assertEquals("level_1", res.levelPegawai());
                     assertNull(res.bulan());
                     assertEquals(1, res.renjas().size());
                     var tgt = res.renjas().get(0).indikatorPrograms().get(0).targets().get(0);
@@ -125,12 +125,12 @@ class RenjaIndividuServiceTest {
     @Test
     void submitProgram_ShouldCalculateCapaianFromPenetapanTarget() {
         var req = new cc.kertaskerja.realisasi_individu_service.renja.web.program.RenjaIndividuProgramRequest(
-                "8.01.0.00.0.00.01.0000", "2026", "1", "198701252015051001",
+                "8.01.0.00.0.00.01.0000", "2026", "level_1", "1", "198701252015051001",
                 "8.01.03", "IND-001", "TGT-001", "PAGU-1",
                 50.0, JenisRealisasi.NAIK, "bukti.pdf", "keterangan"
         );
 
-        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026))
+        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .thenReturn(Mono.just(createPenetapanData()));
 
         when(programRepo.findByKodeOpdAndKodeProgramAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
@@ -138,7 +138,7 @@ class RenjaIndividuServiceTest {
                 .thenReturn(Mono.empty());
 
         RenjaProgramIndividu savedProg = new RenjaProgramIndividu(
-                1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "1",
+                1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "level_1", "1",
                 "8.01.03", "IND-001", "TGT-001", "PAGU-1",
                 BigDecimal.valueOf(50.0), "NAIK",
                 "", "", "bukti.pdf", "keterangan",
@@ -168,12 +168,12 @@ class RenjaIndividuServiceTest {
     @Test
     void submitKegiatan_ShouldSyncToRenjaOpd() {
         var req = new cc.kertaskerja.realisasi_individu_service.renja.web.kegiatan.RenjaIndividuKegiatanRequest(
-                "8.01.0.00.0.00.01.0000", "2026", "1", "198701252015051001",
+                "8.01.0.00.0.00.01.0000", "2026", "level_1", "1", "198701252015051001",
                 "8.01.03.2.01", "IND-002", "TGT-002", "PAGU-2",
                 75.0, JenisRealisasi.NAIK, "bukti.pdf", "keterangan"
         );
 
-        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026))
+        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .thenReturn(Mono.empty());
 
         when(kegiatanRepo.findByKodeOpdAndKodeKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
@@ -181,7 +181,7 @@ class RenjaIndividuServiceTest {
                 .thenReturn(Mono.empty());
 
         var savedKeg = new cc.kertaskerja.realisasi_individu_service.renja.domain.kegiatan.RenjaKegiatanIndividu(
-                1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "1",
+                1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "level_1", "1",
                 "8.01.03.2.01", "IND-002", "TGT-002", "PAGU-2",
                 BigDecimal.valueOf(75.0), "NAIK",
                 "", "", "bukti.pdf", "keterangan",
@@ -207,12 +207,12 @@ class RenjaIndividuServiceTest {
     @Test
     void submitSubKegiatan_ShouldSyncToRenjaOpd() {
         var req = new cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.RenjaIndividuSubKegiatanRequest(
-                "8.01.0.00.0.00.01.0000", "2026", "1", "198701252015051001",
+                "8.01.0.00.0.00.01.0000", "2026", "level_1", "1", "198701252015051001",
                 "8.01.03.2.01.0003", "IND-003", "TGT-003", "PAGU-3",
                 80.0, 5000000.0, JenisRealisasi.NAIK, "bukti.pdf", "keterangan"
         );
 
-        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026))
+        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .thenReturn(Mono.empty());
 
         when(subKegiatanRepo.findByKodeOpdAndKodeSubKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
@@ -220,7 +220,7 @@ class RenjaIndividuServiceTest {
                 .thenReturn(Mono.empty());
 
         var savedSub = new cc.kertaskerja.realisasi_individu_service.renja.domain.subkegiatan.RenjaSubKegiatanIndividu(
-                1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "1",
+                1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "level_1", "1",
                 "8.01.03.2.01.0003", "IND-003", "TGT-003", "PAGU-3",
                 BigDecimal.valueOf(80.0), BigDecimal.valueOf(5000000.0), "NAIK",
                 "", "", "bukti.pdf", "keterangan",

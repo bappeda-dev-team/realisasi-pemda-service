@@ -38,7 +38,6 @@ public record RenaksiIndividuRequest(
         @Schema(description = "Kode pelaksanaan renaksi", example = "PEL-2026-001")
         String kodePelaksanaan,
 
-        @NotNull(message = "Realisasi tidak boleh kosong")
         @PositiveOrZero(message = "Realisasi tidak boleh negatif")
         @Schema(description = "Nilai realisasi aktual", example = "75.5", minimum = "0")
         BigDecimal realisasi,
