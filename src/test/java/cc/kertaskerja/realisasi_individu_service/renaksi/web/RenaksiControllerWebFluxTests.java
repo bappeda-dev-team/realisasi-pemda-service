@@ -29,21 +29,22 @@ public class RenaksiControllerWebFluxTests {
         String nip = "198012312005011001";
         String kodeOpd = "4.01.01.";
         String tahun = "2026";
+        String levelPegawai = "level_1";
         String bulan = "1";
         int tahunInt = 2026;
 
         PenetapanRekinIndividuResponse response = new PenetapanRekinIndividuResponse(
-                nip, null, kodeOpd, tahunInt, Integer.parseInt(bulan), List.of()
+                nip, null, kodeOpd, tahunInt, levelPegawai, Integer.parseInt(bulan), List.of()
         );
 
-        when(renaksiService.searchRealisasi(kodeOpd, tahun, bulan, "LEVEL_1", nip))
+        when(renaksiService.searchRealisasi(kodeOpd, tahun, levelPegawai, bulan, "LEVEL_1", nip))
                 .thenReturn(Mono.just(response));
 
         webTestClient
                 .mutateWith(SecurityMockServerConfigurers.mockJwt()
                         .authorities(new SimpleGrantedAuthority("ROLE_ADMIN_OPD")))
                 .get()
-                .uri("/renaksi_individu/kodeOpd/{kodeOpd}/tahun/{tahun}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}", kodeOpd, tahun, bulan, "LEVEL_1", nip)
+                .uri("/renaksi_individu/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}", kodeOpd, tahun, levelPegawai, bulan, "LEVEL_1", nip)
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody(PenetapanRekinIndividuResponse.class)

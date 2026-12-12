@@ -17,6 +17,9 @@ public record RenjaKegiatanIndividu(
         String nip,
 
         String tahun,
+
+        String levelPegawai,
+        
         String bulan,
 
         @Column("kode_kegiatan")
@@ -55,7 +58,7 @@ public record RenjaKegiatanIndividu(
 ) {
     public RenjaKegiatanIndividu withFaktorPenunjang(String faktorPenunjang) {
         return new RenjaKegiatanIndividu(
-                id, kodeOpd, nip, tahun, bulan, kodeKegiatan, kodeIndikator, kodeTarget, kodePagu,
+                id, kodeOpd, nip, tahun, levelPegawai, bulan, kodeKegiatan, kodeIndikator, kodeTarget, kodePagu,
                 realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
                 createdDate, lastModifiedDate, createdBy, lastModifiedBy
         );
@@ -63,7 +66,7 @@ public record RenjaKegiatanIndividu(
 
     public RenjaKegiatanIndividu withFaktorPenghambat(String faktorPenghambat) {
         return new RenjaKegiatanIndividu(
-                id, kodeOpd, nip, tahun, bulan, kodeKegiatan, kodeIndikator, kodeTarget, kodePagu,
+                id, kodeOpd, nip, tahun, levelPegawai, bulan, kodeKegiatan, kodeIndikator, kodeTarget, kodePagu,
                 realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
                 createdDate, lastModifiedDate, createdBy, lastModifiedBy
         );

@@ -56,13 +56,13 @@ class RenjaIndividuServiceTest {
                 "8.01.03.2.01.0003", "Subkegiatan 1", "PAGU-3", 200L, List.of()
         );
         return new PenetapanRenjaIndividu.RenjaIndividuData(
-                "198701252015051001", "PAULUS", "8.01.0.00.0.00.01.0000", 2026, List.of(renja)
+                "198701252015051001", "PAULUS", "8.01.0.00.0.00.01.0000", 2026, "level_1", List.of(renja)
         );
     }
 
     @Test
     void getPenetapanByNip_WithoutBulan_ShouldReturnWithoutRealisasi() {
-        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026))
+        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .thenReturn(Mono.just(createPenetapanData()));
 
         StepVerifier.create(renjaIndividuService.getPenetapanByNip("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, null))
@@ -71,6 +71,7 @@ class RenjaIndividuServiceTest {
                     assertEquals("PAULUS", res.nama());
                     assertEquals("8.01.0.00.0.00.01.0000", res.kodeOpd());
                     assertEquals(2026, res.tahunAktif());
+                    assertEquals("level_1", res.lev);
                     assertNull(res.bulan());
                     assertEquals(1, res.renjas().size());
                     var tgt = res.renjas().get(0).indikatorPrograms().get(0).targets().get(0);
@@ -82,11 +83,11 @@ class RenjaIndividuServiceTest {
 
     @Test
     void getPenetapanByNip_WithBulan_ShouldMergeWithRealisasi() {
-        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026))
+        when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .thenReturn(Mono.just(createPenetapanData()));
 
         RenjaProgramIndividu realisasiProg = new RenjaProgramIndividu(
-                1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "1",
+                1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "level_1", "1",
                 "8.01.03", "IND-001", "TGT-001", "PAGU-1",
                 BigDecimal.valueOf(50.0), "NAIK",
                 "Faktor Penunjang Test", "Faktor Penghambat Test",
@@ -100,7 +101,7 @@ class RenjaIndividuServiceTest {
         when(subKegiatanRepo.findAllByKodeOpdAndNipAndTahunAndBulan("8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "1"))
                 .thenReturn(Flux.empty());
 
-        StepVerifier.create(renjaIndividuService.getPenetapanByNip("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "1"))
+        StepVerifier.create(renjaIndividuService.getPenetapanByNip("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1", "1"))
                 .assertNext(res -> {
                     assertEquals(1, res.bulan());
                     var tgt = res.renjas().get(0).indikatorPrograms().get(0).targets().get(0);
@@ -113,10 +114,10 @@ class RenjaIndividuServiceTest {
 
     @Test
     void syncPenetapanRenjaIndividu_ShouldCallClient() {
-        when(penetapanClient.syncRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026))
+        when(penetapanClient.syncRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .thenReturn(Mono.just("SUCCESS"));
 
-        StepVerifier.create(renjaIndividuService.syncPenetapanRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026))
+        StepVerifier.create(renjaIndividuService.syncPenetapanRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .expectNext("SUCCESS")
                 .verifyComplete();
     }

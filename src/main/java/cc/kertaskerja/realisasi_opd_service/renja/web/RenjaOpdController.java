@@ -28,7 +28,7 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping("renja_opd")
-@Tag(name = "OPD - Renja", description = "Endpoint realisasi renja tingkat OPD.")
+@Tag(name = "OPD - Renja", description = "Endpoint realisasi renja tingkat OPD. Menyediakan integrasi penetapan, laporan realisasi, serta pembaruan faktor pendukung dan penghambat pada target program, kegiatan, dan subkegiatan.")
 public class RenjaOpdController {
     private final RenjaOpdService renjaOpdService;
 

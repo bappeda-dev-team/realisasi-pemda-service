@@ -9,15 +9,15 @@ public interface RekinIndividuRepository extends ReactiveCrudRepository<RekinInd
 
     Flux<RekinIndividu> findAllByNipAndTahunAndBulan(String nip, String tahun, String bulan);
 
-    Flux<RekinIndividu> findAllByKodeOpdAndTahunAndBulan(String kodeOpd, String tahun, String bulan);
+    Flux<RekinIndividu> findAllByKodeOpdAndTahunAndBulanAndLevelPegawai(String kodeOpd, String tahun, String bulan, String levelPegawai);
 
-    Flux<RekinIndividu> findAllByKodeOpdAndNipAndTahunAndBulan(String kodeOpd, String nip, String tahun, String bulan);
+    Flux<RekinIndividu> findAllByKodeOpdAndNipAndTahunAndBulanAndLevelPegawai(String kodeOpd, String nip, String tahun, String bulan, String levelPegawai);
 
     Flux<RekinIndividu> findAllByKodeOpdAndNipAndTahun(String kodeOpd, String nip, String tahun);
 
     Flux<RekinIndividu> findAllByKodeOpdAndTahun(String kodeOpd, String tahun);
 
-    Mono<RekinIndividu> findFirstByKodeOpdAndNipAndTahunAndBulanAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
-            String kodeOpd, String nip, String tahun, String bulan,
+    Mono<RekinIndividu> findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+            String kodeOpd, String nip, String tahun, String bulan, String levelPegawai,
             String kodePkRekin, String kodeIndikatorPkRekin, String kodeTargetPkRekin);
 }

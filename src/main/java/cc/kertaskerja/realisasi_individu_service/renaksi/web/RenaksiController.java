@@ -38,25 +38,26 @@ public class RenaksiController {
         this.renaksiService = renaksiService;
     }
 
-    @GetMapping("/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/penetapan")
+    @GetMapping("/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/penetapan/renaksi_individu")
     @Operation(summary = "Integrasi penetapan dengan realisasi renaksi individu", description = "Menggabungkan data penetapan (dari external service) dengan data realisasi renaksi berdasarkan NIP, kode OPD, tahun, dan bulan.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse.class))),
             @ApiResponse(responseCode = "400", description = "Parameter tidak valid", content = @Content),
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
     })
-    public Mono<cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse> getPenetapanByNipAndTahunAndBulan(
-            @Parameter(description = "NIP pelaksana") @PathVariable String nip,
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun realisasi") @PathVariable String tahun,
-            @Parameter(description = "Bulan realisasi") @RequestParam(required = false) String bulan) {
+    public Mono<cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse> getPenetapanByNipAndTahunAndBulanAndLevelRole(
+            @Parameter(description = "NIP pelaksana", example = "197502022010012013") @PathVariable String nip,
+            @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @RequestParam(required = false) String levelPegawai,
+            @Parameter(description = "Bulan (1-12) (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return renaksiService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), bulan);
+        return renaksiService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai, bulan);
     }
 
-    @GetMapping("/kodeOpd/{kodeOpd}/tahun/{tahun}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Mencari realisasi renaksi individu", description = "Endpoint untuk fitur pencarian realisasi renaksi individu di frontend. Memvalidasi NIP ke service pegawai lalu mengambil data penetapan terintegrasi realisasi.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRekinIndividuResponse.class))),
@@ -67,18 +68,19 @@ public class RenaksiController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Mono<PenetapanRekinIndividuResponse> searchRealisasi(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun realisasi") @PathVariable String tahun,
-            @Parameter(description = "Bulan realisasi") @PathVariable String bulan,
-            @Parameter(description = "Level Role (LEVEL_1, dll)") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip) {
+            @Parameter(description = "NIP Pegawai", example = "197502022010012013") @PathVariable String nip,
+            @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (1-12) (opsional)", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Level Role (LEVEL_1, dll)", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "Bulan (1-12) (opsional)", example = "1") @PathVariable String bulan) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank() || bulan == null || bulan.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd, tahun, dan bulan tidak boleh kosong");
         }
-        return renaksiService.searchRealisasi(kodeOpd, tahun, bulan, levelRole, nip);
+        return renaksiService.searchRealisasi(kodeOpd, tahun, levelPegawai, bulan, levelRole, nip);
     }
 
-    @GetMapping("/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}")
+    @GetMapping("/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}")
     @Operation(summary = "Laporan realisasi renaksi individu per periode", description = "Mengambil total realisasi renaksi individu yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi renaksi individu", content = @Content(schema = @Schema(implementation = LaporanRealisasiRenaksiIndividuResponse.class))),
@@ -86,18 +88,19 @@ public class RenaksiController {
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
     })
     public Flux<LaporanRealisasiRenaksiIndividuResponse> getLaporanRealisasi(
-            @Parameter(description = "NIP pelaksana") @PathVariable String nip,
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun laporan") @PathVariable String tahun,
-            @Parameter(description = "Jenis periode laporan") @PathVariable JenisLaporan jenisLaporan,
-            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "NIP Pegawai", example = "197502022010012013") @PathVariable String nip,
+            @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @RequestParam(required = false) String levelPegawai,
+            @Parameter(description = "Jenis laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
+            @Parameter(description = "bulan (1-12) (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return renaksiService.getLaporanRealisasi(nip, kodeOpd, tahun, jenisLaporan, bulan);
+        return renaksiService.getLaporanRealisasi(nip, kodeOpd, tahun, levelPegawai, jenisLaporan, bulan);
     }
 
-    @GetMapping("/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Laporan realisasi renaksi individu per periode (OPD)", description = "Mengambil total realisasi renaksi individu yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN) untuk NIP tertentu.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi renaksi individu", content = @Content(schema = @Schema(implementation = LaporanRealisasiRenaksiIndividuResponse.class))),
@@ -107,16 +110,17 @@ public class RenaksiController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Flux<LaporanRealisasiRenaksiIndividuResponse> getLaporanRealisasiByOpd(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun laporan") @PathVariable String tahun,
-            @Parameter(description = "Jenis periode laporan") @PathVariable JenisLaporan jenisLaporan,
-            @Parameter(description = "Level Role") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip,
-            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
+            @Parameter(description = "Level Role", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN", example = "1") @RequestParam(required = false) String bulan) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd dan tahun tidak boleh kosong");
         }
-        return renaksiService.getLaporanRealisasiByOpd(kodeOpd, tahun, jenisLaporan, bulan, levelRole, nip);
+        return renaksiService.getLaporanRealisasiByOpd(kodeOpd, tahun, levelPegawai, jenisLaporan, bulan, levelRole, nip);
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -135,6 +139,11 @@ public class RenaksiController {
 
     @PostMapping(value = "/upload/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload file bukti pendukung", description = "Mengunggah file dan mengembalikan string URL.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "File berhasil diunggah"),
+            @ApiResponse(responseCode = "400", description = "File tidak valid", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
+    })
     public Mono<java.util.Map<String, String>> uploadFile(
             @Parameter(description = "File yang akan diupload", content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE))
             @RequestPart("file") FilePart file) {
@@ -143,7 +152,7 @@ public class RenaksiController {
     }
 
     @PostMapping("/faktor-penunjang")
-    @Operation(summary = "Perbarui faktor penunjang renaksi", description = "Memperbarui hanya field faktor_penunjang pada target indikator renaksi yang cocok dengan composite key.")
+    @Operation(summary = "Faktor penunjang renaksi", description = "Faktor penunjang realisasi renaksi")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = RenaksiIndividu.class))),
             @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),
@@ -158,7 +167,7 @@ public class RenaksiController {
     }
 
     @PostMapping("/faktor-penghambat")
-    @Operation(summary = "Perbarui faktor penghambat renaksi", description = "Memperbarui hanya field faktor_penghambat pada target indikator renaksi yang cocok dengan composite key.")
+    @Operation(summary = "Faktor penghambat renaksi", description = "Faktor penghambat realisasi renaksi")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = RenaksiIndividu.class))),
             @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),

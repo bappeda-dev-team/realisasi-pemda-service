@@ -47,7 +47,7 @@ public class RenjaIndividuController {
         this.renjaIndividuService = renjaIndividuService;
     }
 
-    @PostMapping("/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/sync/penetapan")
+    @PostMapping("/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/sync/penetapan")
     @Operation(summary = "Sinkronisasi renja individu", description = "Memicu sinkronisasi data renja individu dari service penetapan dan langsung mengembalikan data terbarunya.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan ter-sinkronisasi dan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRenjaIndividuResponse.class))),
@@ -57,18 +57,19 @@ public class RenjaIndividuController {
     public Mono<PenetapanRenjaIndividuResponse> syncRenjaIndividu(
             @Parameter(description = "NIP pelaksana", example = "198012312005011001") @PathVariable String nip,
             @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @PathVariable String levelPegawai,
             @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
             @Parameter(description = "Bulan realisasi (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return renjaIndividuService.syncPenetapanRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+        return renjaIndividuService.syncPenetapanRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai)
                 .thenReturn(true)
                 .defaultIfEmpty(true)
-                .flatMap(ignored -> renjaIndividuService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), bulan));
+                .flatMap(ignored -> renjaIndividuService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai, bulan));
     }
 
-    @GetMapping("/program/kodeOpd/{kodeOpd}/nip/{nip}/tahun/{tahun}/penetapan")
+    @GetMapping("/program/kodeOpd/{kodeOpd}/nip/{nip}/tahun/{tahun}/levelPegawai/{levelPegawai}/penetapan")
     @Operation(summary = "Integrasi penetapan dengan realisasi renja individu", description = "Menggabungkan data penetapan (dari external service) dengan data realisasi renja berdasarkan kode OPD, NIP, dan tahun. Parameter bulan bersifat opsional; jika tidak dikirim, hanya data penetapan tanpa realisasi yang dikembalikan.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRenjaIndividuResponse.class))),
@@ -79,14 +80,15 @@ public class RenjaIndividuController {
             @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
             @Parameter(description = "NIP pelaksana", example = "198012312005011001") @PathVariable String nip,
             @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @PathVariable String levelPegawai,
             @Parameter(description = "Bulan realisasi (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return renjaIndividuService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), bulan);
+        return renjaIndividuService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai, bulan);
     }
 
-    @GetMapping("/kegiatan/kodeOpd/{kodeOpd}/nip/{nip}/tahun/{tahun}/penetapan")
+    @GetMapping("/kegiatan/kodeOpd/{kodeOpd}/nip/{nip}/tahun/{tahun}/levelPegawai/{levelPegawai}/penetapan")
     @Operation(summary = "Integrasi penetapan dengan realisasi renja individu (kegiatan)", description = "Menggabungkan data penetapan (dari external service) dengan data realisasi renja kegiatan berdasarkan kode OPD, NIP, dan tahun. Parameter bulan bersifat opsional; jika tidak dikirim, hanya data penetapan tanpa realisasi yang dikembalikan.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRenjaIndividuResponse.class))),
@@ -97,14 +99,15 @@ public class RenjaIndividuController {
             @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
             @Parameter(description = "NIP pelaksana", example = "198012312005011001") @PathVariable String nip,
             @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (Opsional)", example = "level_1") @PathVariable String levelPegawai,
             @Parameter(description = "Bulan realisasi (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return renjaIndividuService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), bulan);
+        return renjaIndividuService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai, bulan);
     }
 
-    @GetMapping("/subkegiatan/kodeOpd/{kodeOpd}/nip/{nip}/tahun/{tahun}/penetapan")
+    @GetMapping("/subkegiatan/kodeOpd/{kodeOpd}/nip/{nip}/tahun/{tahun}/levelPegawai/{levelPegawai}/penetapan")
     @Operation(summary = "Integrasi penetapan dengan realisasi renja individu (subkegiatan)", description = "Menggabungkan data penetapan (dari external service) dengan data realisasi renja subkegiatan berdasarkan kode OPD, NIP, dan tahun. Parameter bulan bersifat opsional; jika tidak dikirim, hanya data penetapan tanpa realisasi yang dikembalikan.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRenjaIndividuResponse.class))),
@@ -114,15 +117,16 @@ public class RenjaIndividuController {
     public Mono<PenetapanRenjaIndividuResponse> getPenetapanSubKegiatanByNipAndTahun(
             @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
             @Parameter(description = "NIP pelaksana", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @PathVariable String levelPegawai,
             @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
             @Parameter(description = "Bulan realisasi (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return renjaIndividuService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), bulan);
+        return renjaIndividuService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai, bulan);
     }
 
-    @GetMapping("/program/kodeOpd/{kodeOpd}/tahun/{tahun}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/program/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Mencari realisasi renja individu - PROGRAM", description = "Endpoint untuk fitur pencarian realisasi renja individu tingkat PROGRAM di frontend. Memvalidasi NIP ke service pegawai lalu mengambil data penetapan terintegrasi realisasi.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRenjaIndividuResponse.class))),
@@ -133,18 +137,19 @@ public class RenjaIndividuController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Mono<PenetapanRenjaIndividuResponse> searchProgram(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun") @PathVariable String tahun,
-            @Parameter(description = "Bulan") @PathVariable String bulan,
-            @Parameter(description = "Level Role (LEVEL_1, dll)") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip) {
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Bulan (1-12)", example = "1") @PathVariable String bulan,
+            @Parameter(description = "Level Role (LEVEL_1, dll)", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011000") @PathVariable String nip) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank() || bulan == null || bulan.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd, tahun, dan bulan tidak boleh kosong");
         }
-        return renjaIndividuService.searchProgram(kodeOpd, tahun, bulan, levelRole, nip);
+        return renjaIndividuService.searchProgram(kodeOpd, tahun, levelPegawai, bulan, levelRole, nip);
     }
 
-    @GetMapping("/kegiatan/kodeOpd/{kodeOpd}/tahun/{tahun}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/kegiatan/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Mencari realisasi renja individu - KEGIATAN", description = "Endpoint untuk fitur pencarian realisasi renja individu tingkat KEGIATAN di frontend. Memvalidasi NIP ke service pegawai lalu mengambil data penetapan terintegrasi realisasi.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRenjaIndividuResponse.class))),
@@ -155,18 +160,19 @@ public class RenjaIndividuController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Mono<PenetapanRenjaIndividuResponse> searchKegiatan(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun") @PathVariable String tahun,
-            @Parameter(description = "Bulan") @PathVariable String bulan,
-            @Parameter(description = "Level Role (LEVEL_1, dll)") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip) {
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Bulan (1-12)", example = "1") @PathVariable String bulan,
+            @Parameter(description = "Level Role (LEVEL_1, dll)", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011000") @PathVariable String nip) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank() || bulan == null || bulan.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd, tahun, dan bulan tidak boleh kosong");
         }
-        return renjaIndividuService.searchKegiatan(kodeOpd, tahun, bulan, levelRole, nip);
+        return renjaIndividuService.searchKegiatan(kodeOpd, tahun, levelPegawai, bulan, levelRole, nip);
     }
 
-    @GetMapping("/subkegiatan/kodeOpd/{kodeOpd}/tahun/{tahun}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/subkegiatan/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Mencari realisasi renja individu - SUBKEGIATAN", description = "Endpoint untuk fitur pencarian realisasi renja individu tingkat SUBKEGIATAN di frontend. Memvalidasi NIP ke service pegawai lalu mengambil data penetapan terintegrasi realisasi.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRenjaIndividuResponse.class))),
@@ -177,18 +183,19 @@ public class RenjaIndividuController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Mono<PenetapanRenjaIndividuResponse> searchSubKegiatan(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun") @PathVariable String tahun,
-            @Parameter(description = "Bulan") @PathVariable String bulan,
-            @Parameter(description = "Level Role (LEVEL_1, dll)") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip) {
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Bulan (1-12)", example = "1") @PathVariable String bulan,
+            @Parameter(description = "Level Role (LEVEL_1, dll)", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011000") @PathVariable String nip) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank() || bulan == null || bulan.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd, tahun, dan bulan tidak boleh kosong");
         }
-        return renjaIndividuService.searchSubKegiatan(kodeOpd, tahun, bulan, levelRole, nip);
+        return renjaIndividuService.searchSubKegiatan(kodeOpd, tahun, levelPegawai, bulan, levelRole, nip);
     }
 
-    @GetMapping("/program/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}")
+    @GetMapping("/program/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}")
     @Operation(summary = "Laporan realisasi renja individu program per periode", description = "Mengambil total realisasi renja individu tingkat program yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi renja individu program", content = @Content(schema = @Schema(implementation = LaporanRealisasiRenjaProgramIndividuResponse.class))),
@@ -199,13 +206,14 @@ public class RenjaIndividuController {
             @Parameter(description = "NIP pegawai", example = "198012312005011001") @PathVariable String nip,
             @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
             @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (optional)", example = "level_1") @PathVariable String levelPegawai,
             @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
             @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN", example = "3") @RequestParam(required = false) String bulan) {
         validateLaporanParams(nip, kodeOpd, tahun);
         return renjaIndividuService.getLaporanRealisasiProgram(nip, kodeOpd, tahun, jenisLaporan, bulan);
     }
 
-    @GetMapping("/kegiatan/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}")
+    @GetMapping("/kegiatan/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}")
     @Operation(summary = "Laporan realisasi renja individu kegiatan per periode", description = "Mengambil total realisasi renja individu tingkat kegiatan yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi renja individu kegiatan", content = @Content(schema = @Schema(implementation = LaporanRealisasiRenjaKegiatanIndividuResponse.class))),
@@ -216,13 +224,14 @@ public class RenjaIndividuController {
             @Parameter(description = "NIP pegawai", example = "198012312005011001") @PathVariable String nip,
             @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
             @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai", example = "level_1") @PathVariable String levelPegawai,
             @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
             @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN", example = "3") @RequestParam(required = false) String bulan) {
         validateLaporanParams(nip, kodeOpd, tahun);
         return renjaIndividuService.getLaporanRealisasiKegiatan(nip, kodeOpd, tahun, jenisLaporan, bulan);
     }
 
-    @GetMapping("/subkegiatan/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}")
+    @GetMapping("/subkegiatan/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}")
     @Operation(summary = "Laporan realisasi renja individu subkegiatan per periode", description = "Mengambil total realisasi target renja individu tingkat subkegiatan yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi renja individu subkegiatan", content = @Content(schema = @Schema(implementation = LaporanRealisasiRenjaSubKegiatanIndividuResponse.class))),
@@ -230,16 +239,17 @@ public class RenjaIndividuController {
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
     })
     public Flux<LaporanRealisasiRenjaSubKegiatanIndividuResponse> getLaporanRealisasiSubKegiatan(
-            @Parameter(description = "NIP pegawai") @PathVariable String nip,
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun laporan") @PathVariable String tahun,
-            @Parameter(description = "Jenis periode laporan") @PathVariable JenisLaporan jenisLaporan,
-            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "NIP pegawai", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
+            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN", example = "1") @RequestParam(required = false) String bulan) {
         validateLaporanParams(nip, kodeOpd, tahun);
         return renjaIndividuService.getLaporanRealisasiSubKegiatan(nip, kodeOpd, tahun, jenisLaporan, bulan);
     }
 
-    @GetMapping("/program/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/program/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Laporan realisasi renja individu program per periode (OPD)", description = "Mengambil total realisasi renja individu tingkat program yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN) untuk NIP tertentu.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi renja individu program", content = @Content(schema = @Schema(implementation = LaporanRealisasiRenjaProgramIndividuResponse.class))),
@@ -249,19 +259,20 @@ public class RenjaIndividuController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Flux<LaporanRealisasiRenjaProgramIndividuResponse> getLaporanRealisasiProgramByOpd(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun laporan") @PathVariable String tahun,
-            @Parameter(description = "Jenis periode laporan") @PathVariable JenisLaporan jenisLaporan,
-            @Parameter(description = "Level Role") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip,
-            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
+            @Parameter(description = "Level Role", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN", example = "1") @RequestParam(required = false) String bulan) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd dan tahun tidak boleh kosong");
         }
         return renjaIndividuService.getLaporanRealisasiProgramByOpd(kodeOpd, tahun, jenisLaporan, bulan, levelRole, nip);
     }
 
-    @GetMapping("/kegiatan/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/kegiatan/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Laporan realisasi renja individu kegiatan per periode (OPD)", description = "Mengambil total realisasi renja individu tingkat kegiatan yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN) untuk NIP tertentu.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi renja individu kegiatan", content = @Content(schema = @Schema(implementation = LaporanRealisasiRenjaKegiatanIndividuResponse.class))),
@@ -271,19 +282,20 @@ public class RenjaIndividuController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Flux<LaporanRealisasiRenjaKegiatanIndividuResponse> getLaporanRealisasiKegiatanByOpd(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun laporan") @PathVariable String tahun,
-            @Parameter(description = "Jenis periode laporan") @PathVariable JenisLaporan jenisLaporan,
-            @Parameter(description = "Level Role") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip,
-            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
+            @Parameter(description = "Level Role", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN", example = "1") @RequestParam(required = false) String bulan) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd dan tahun tidak boleh kosong");
         }
         return renjaIndividuService.getLaporanRealisasiKegiatanByOpd(kodeOpd, tahun, jenisLaporan, bulan, levelRole, nip);
     }
 
-    @GetMapping("/subkegiatan/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/subkegiatan/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Laporan realisasi renja individu subkegiatan per periode (OPD)", description = "Mengambil total realisasi target renja individu tingkat subkegiatan yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN) untuk NIP tertentu.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi renja individu subkegiatan", content = @Content(schema = @Schema(implementation = LaporanRealisasiRenjaSubKegiatanIndividuResponse.class))),
@@ -293,12 +305,13 @@ public class RenjaIndividuController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Flux<LaporanRealisasiRenjaSubKegiatanIndividuResponse> getLaporanRealisasiSubKegiatanByOpd(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun laporan") @PathVariable String tahun,
-            @Parameter(description = "Jenis periode laporan") @PathVariable JenisLaporan jenisLaporan,
-            @Parameter(description = "Level Role") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip,
-            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
+            @Parameter(description = "Level Role", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN", example = "1") @RequestParam(required = false) String bulan) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd dan tahun tidak boleh kosong");
         }
@@ -439,6 +452,11 @@ public class RenjaIndividuController {
 
     @PostMapping(value = "/upload/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload file bukti pendukung", description = "Mengunggah file dan mengembalikan string URL.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "File berhasil diunggah"),
+            @ApiResponse(responseCode = "400", description = "File tidak valid", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
+    })
     public Mono<java.util.Map<String, String>> uploadFile(
             @Parameter(description = "File yang akan diupload", content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE))
             @RequestPart("file") FilePart file) {

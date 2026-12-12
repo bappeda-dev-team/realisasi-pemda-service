@@ -10,45 +10,48 @@ import jakarta.validation.constraints.PositiveOrZero;
 @Schema(name = "RenjaIndividuSubKegiatanRequest", description = "Payload untuk membuat/memperbarui realisasi renja individu tingkat SUBKEGIATAN")
 public record RenjaIndividuSubKegiatanRequest(
 
-        @NotNull @NotEmpty
-        @Schema(example = "5.01.5.05.0.00.01.0000")
+        @NotNull(message = "Kode OPD tidak boleh kosong") @NotEmpty(message = "Kode OPD tidak boleh kosong")
+        @Schema(description = "Kode OPD", example = "5.01.5.05.0.00.01.0000")
         String kodeOpd,
 
-        @NotNull @NotEmpty
-        @Schema(example = "2026")
+        @NotNull(message = "Tahun harus terdefinisi") @NotEmpty(message = "Tahun tidak boleh kosong")
+        @Schema(description = "Tahun realisasi", example = "2026")
         String tahun,
 
-        @NotNull @NotEmpty
-        @Schema(example = "1")
+        @Schema(description = "Level Pegawai realisasi", example = "level_1")
+        String levelPegawai,
+
+        @NotNull(message = "Bulan harus terdefinisi") @NotEmpty(message = "Bulan tidak boleh kosong")
+        @Schema(description = "Bulan realisasi", example = "1")
         String bulan,
 
-        @NotNull @NotEmpty
-        @Schema(example = "198001012010011000")
+        @NotNull(message = "NIP tidak boleh kosong") @NotEmpty(message = "NIP tidak boleh kosong")
+        @Schema(description = "NIP pelaksana", example = "198001012010011000")
         String nip,
 
-        @NotNull @NotEmpty
-        @Schema(example = "5.01.02.001.001")
+        @NotNull(message = "Kode subkegiatan tidak boleh kosong") @NotEmpty(message = "Kode subkegiatan tidak boleh kosong")
+        @Schema(description = "Kode subkegiatan", example = "5.01.02.001.001")
         String kodeSubKegiatan,
 
-        @NotNull @NotEmpty
-        @Schema(example = "IND-RENJA-PENETAPAN-5.01.02.001.001-5.01.5.05.0.00.01.0000-2026-001")
+        @NotNull(message = "Kode indikator tidak boleh kosong") @NotEmpty(message = "Kode indikator tidak boleh kosong")
+        @Schema(description = "Kode indikator subkegiatan", example = "IND-RENJA-PENETAPAN-5.01.02.001.001-5.01.5.05.0.00.01.0000-2026-001")
         String kodeIndikator,
 
-        @NotNull @NotEmpty
-        @Schema(example = "TGT-TRG-PENETAPAN-89457")
+        @NotNull(message = "Kode target tidak boleh kosong") @NotEmpty(message = "Kode target tidak boleh kosong")
+        @Schema(description = "Kode target subkegiatan", example = "TGT-TRG-PENETAPAN-89457")
         String kodeTarget,
 
-        @Schema(example = "PAGU-001")
+        @Schema(description = "Kode pagu", example = "PAGU-001")
         String kodePagu,
 
-        @NotNull @PositiveOrZero
+        @NotNull(message = "Realisasi target harus terdefinisi") @PositiveOrZero(message = "Realisasi target tidak boleh negatif")
         @JsonProperty("realisasi_target")
-        @Schema(example = "70")
+        @Schema(description = "Nilai realisasi target", example = "70", minimum = "0")
         Double realisasiTarget,
 
-        @NotNull @PositiveOrZero
+        @NotNull(message = "Realisasi pagu harus terdefinisi") @PositiveOrZero(message = "Realisasi pagu tidak boleh negatif")
         @JsonProperty("realisasi_pagu")
-        @Schema(example = "10000000")
+        @Schema(description = "Nilai realisasi pagu", example = "10000000", minimum = "0")
         Double realisasiPagu,
 
         @Schema(description = "Jenis perhitungan capaian", example = "NAIK", allowableValues = {"NAIK", "TURUN"})

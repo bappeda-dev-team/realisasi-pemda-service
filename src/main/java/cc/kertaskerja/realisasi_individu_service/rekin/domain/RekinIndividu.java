@@ -21,6 +21,7 @@ public record RekinIndividu(
         String nip,
         String tahun,
         String bulan,
+        String levelPegawai,
 
         @Column("kode_pk_rekin")
         String kodePkRekin,
@@ -85,6 +86,7 @@ public record RekinIndividu(
             String nip,
             String tahun,
             String bulan,
+            String levelPegawai,
             String kodePkRekin,
             String kodeIndikatorPkRekin,
             String kodeTargetPkRekin,
@@ -97,7 +99,7 @@ public record RekinIndividu(
             String keteranganBuktiPendukung
     ) {
         return new RekinIndividu(
-                null, kodeOpd, nip, tahun, bulan,
+                null, kodeOpd, nip, tahun, bulan, levelPegawai,
                 kodePkRekin, kodeIndikatorPkRekin, kodeTargetPkRekin,
                 kodeSasaranOpd,
                 realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,

@@ -96,8 +96,8 @@ public class RenjaIndividuService {
 
     @Transactional
     public Mono<RenjaIndividuProgramResponse> submitProgram(RenjaIndividuProgramRequest req) {
-        return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()))
-                .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), List.of()))
+        return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai())
+                .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai(), List.of()))
                 .flatMap(penetapanData -> upsertProgram(req)
                         .map(saved -> enrichProgramWithPenetapan(saved, penetapanData)))
                 .onErrorResume(e -> {
@@ -110,8 +110,8 @@ public class RenjaIndividuService {
 
     @Transactional
     public Mono<RenjaIndividuKegiatanResponse> submitKegiatan(RenjaIndividuKegiatanRequest req) {
-        return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()))
-                .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), List.of()))
+        return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai())
+                .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai(), List.of()))
                 .flatMap(penetapanData -> upsertKegiatan(req)
                         .map(saved -> enrichKegiatanWithPenetapan(saved, penetapanData)))
                 .onErrorResume(e -> {
@@ -124,8 +124,8 @@ public class RenjaIndividuService {
 
     @Transactional
     public Mono<RenjaIndividuSubKegiatanResponse> submitSubKegiatan(RenjaIndividuSubKegiatanRequest req) {
-        return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()))
-                .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), List.of()))
+        return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai())
+                .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai(), List.of()))
                 .flatMap(penetapanData -> upsertSubKegiatan(req)
                         .map(saved -> enrichSubKegiatanWithPenetapan(saved, penetapanData)))
                 .onErrorResume(e -> {
@@ -263,8 +263,8 @@ public class RenjaIndividuService {
     }
 
     public Flux<RenjaIndividuProgramResponse> getProgramByKodeOpdAndNipAndTahunAndBulan(
-            String kodeOpd, String nip, String tahun, String bulan) {
-        return penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+            String kodeOpd, String nip, String tahun, String levelPegawai, String bulan) {
+        return penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai)
                 .flatMapMany(penetapanData ->
                         programRepo.findAllByKodeOpdAndNipAndTahunAndBulan(kodeOpd, nip, tahun, bulan)
                                 .map(saved -> enrichProgramWithPenetapan(saved, penetapanData)))
@@ -277,8 +277,8 @@ public class RenjaIndividuService {
     }
 
     public Flux<RenjaIndividuKegiatanResponse> getKegiatanByKodeOpdAndNipAndTahunAndBulan(
-            String kodeOpd, String nip, String tahun, String bulan) {
-        return penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+            String kodeOpd, String nip, String tahun, String levelPegawai, String bulan) {
+        return penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai)
                 .flatMapMany(penetapanData ->
                         kegiatanRepo.findAllByKodeOpdAndNipAndTahunAndBulan(kodeOpd, nip, tahun, bulan)
                                 .map(saved -> enrichKegiatanWithPenetapan(saved, penetapanData)))
@@ -291,8 +291,8 @@ public class RenjaIndividuService {
     }
 
     public Flux<RenjaIndividuSubKegiatanResponse> getSubKegiatanByKodeOpdAndNipAndTahunAndBulan(
-            String kodeOpd, String nip, String tahun, String bulan) {
-        return penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun))
+            String kodeOpd, String nip, String tahun, String levelPegawai, String bulan) {
+        return penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai)
                 .flatMapMany(penetapanData ->
                         subKegiatanRepo.findAllByKodeOpdAndNipAndTahunAndBulan(kodeOpd, nip, tahun, bulan)
                                 .map(saved -> enrichSubKegiatanWithPenetapan(saved, penetapanData)))
@@ -305,7 +305,7 @@ public class RenjaIndividuService {
     }
 
     public Mono<PenetapanRenjaIndividuResponse> searchProgram(
-            String kodeOpd, String tahun, String bulan, String levelRole, String nip) {
+            String kodeOpd, String tahun, String levelPegawai, String bulan, String levelRole, String nip) {
         java.util.List<String> validRoles = java.util.List.of("LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4");
         if (!validRoles.contains(levelRole.toUpperCase())) {
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "levelRole tidak valid"));
@@ -315,18 +315,18 @@ public class RenjaIndividuService {
 
         return pegawaiClient.findPegawaiByNip(nip)
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
-                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, bulan))
+                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, levelPegawai, bulan))
                 .onErrorResume(e -> {
                     log.warn("Gagal menghubungi penetapan saat search program nip={}, kodeOpd={}, tahun={}: {}",
                             nip, kodeOpd, tahun, e.getMessage());
                     return Mono.just(new PenetapanRenjaIndividuResponse(
-                            nip, null, kodeOpd, tahunInt, parseInteger(bulan), List.of()
+                            nip, null, kodeOpd, tahunInt, levelPegawai, parseInteger(bulan), List.of()
                     ));
                 });
     }
 
     public Mono<PenetapanRenjaIndividuResponse> searchKegiatan(
-            String kodeOpd, String tahun, String bulan, String levelRole, String nip) {
+            String kodeOpd, String tahun, String levelPegawai, String bulan, String levelRole, String nip) {
         java.util.List<String> validRoles = java.util.List.of("LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4");
         if (!validRoles.contains(levelRole.toUpperCase())) {
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "levelRole tidak valid"));
@@ -336,18 +336,18 @@ public class RenjaIndividuService {
 
         return pegawaiClient.findPegawaiByNip(nip)
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
-                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, bulan))
+                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, levelPegawai, bulan))
                 .onErrorResume(e -> {
                     log.warn("Gagal menghubungi penetapan saat search kegiatan nip={}, kodeOpd={}, tahun={}: {}",
                             nip, kodeOpd, tahun, e.getMessage());
                     return Mono.just(new PenetapanRenjaIndividuResponse(
-                            nip, null, kodeOpd, tahunInt, parseInteger(bulan), List.of()
+                            nip, null, kodeOpd, tahunInt, levelPegawai, parseInteger(bulan), List.of()
                     ));
                 });
     }
 
     public Mono<PenetapanRenjaIndividuResponse> searchSubKegiatan(
-            String kodeOpd, String tahun, String bulan, String levelRole, String nip) {
+            String kodeOpd, String tahun, String levelPegawai, String bulan, String levelRole, String nip) {
         java.util.List<String> validRoles = java.util.List.of("LEVEL_1", "LEVEL_2", "LEVEL_3", "LEVEL_4");
         if (!validRoles.contains(levelRole.toUpperCase())) {
             return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "levelRole tidak valid"));
@@ -357,12 +357,12 @@ public class RenjaIndividuService {
 
         return pegawaiClient.findPegawaiByNip(nip)
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
-                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, bulan))
+                .flatMap(pegawai -> getPenetapanByNip(nip, kodeOpd, tahunInt, levelPegawai, bulan))
                 .onErrorResume(e -> {
                     log.warn("Gagal menghubungi penetapan saat search subkegiatan nip={}, kodeOpd={}, tahun={}: {}",
                             nip, kodeOpd, tahun, e.getMessage());
                     return Mono.just(new PenetapanRenjaIndividuResponse(
-                            nip, null, kodeOpd, tahunInt, parseInteger(bulan), List.of()
+                            nip, null, kodeOpd, tahunInt, levelPegawai, parseInteger(bulan), List.of()
                     ));
                 });
     }
@@ -370,7 +370,7 @@ public class RenjaIndividuService {
     public Flux<LaporanRealisasiRenjaProgramIndividuResponse> getLaporanRealisasiProgram(
             String nip, String kodeOpd, String tahun, JenisLaporan jenisLaporan, String bulan) {
         Mono<PenetapanRenjaIndividu.RenjaIndividuData> penetapanMono =
-                penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun));
+                penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), null);
         return Mono.zip(programRepo.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
                         penetapanMono)
                 .flatMapMany(tuple -> {
@@ -416,7 +416,7 @@ public class RenjaIndividuService {
     public Flux<LaporanRealisasiRenjaKegiatanIndividuResponse> getLaporanRealisasiKegiatan(
             String nip, String kodeOpd, String tahun, JenisLaporan jenisLaporan, String bulan) {
         Mono<PenetapanRenjaIndividu.RenjaIndividuData> penetapanMono =
-                penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun));
+                penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), null);
         return Mono.zip(kegiatanRepo.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
                         penetapanMono)
                 .flatMapMany(tuple -> {
@@ -462,7 +462,7 @@ public class RenjaIndividuService {
     public Flux<LaporanRealisasiRenjaSubKegiatanIndividuResponse> getLaporanRealisasiSubKegiatan(
             String nip, String kodeOpd, String tahun, JenisLaporan jenisLaporan, String bulan) {
         Mono<PenetapanRenjaIndividu.RenjaIndividuData> penetapanMono =
-                penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun));
+                penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), null);
         return Mono.zip(subKegiatanRepo.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
                         penetapanMono)
                 .flatMapMany(tuple -> {
@@ -517,7 +517,7 @@ public class RenjaIndividuService {
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
                 .flatMapMany(pegawai -> {
                     Mono<PenetapanRenjaIndividu.RenjaIndividuData> penetapanMono =
-                            penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun));
+                            penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), null);
                     return Mono.zip(programRepo.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
                                     penetapanMono)
                             .flatMapMany(tuple -> {
@@ -572,7 +572,7 @@ public class RenjaIndividuService {
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
                 .flatMapMany(pegawai -> {
                     Mono<PenetapanRenjaIndividu.RenjaIndividuData> penetapanMono =
-                            penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun));
+                            penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), null);
                     return Mono.zip(kegiatanRepo.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
                                     penetapanMono)
                             .flatMapMany(tuple -> {
@@ -627,7 +627,7 @@ public class RenjaIndividuService {
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Pegawai dengan NIP tersebut tidak ditemukan di service Kepegawaian")))
                 .flatMapMany(pegawai -> {
                     Mono<PenetapanRenjaIndividu.RenjaIndividuData> penetapanMono =
-                            penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun));
+                            penetapanClient.fetchRenjaIndividu(nip, kodeOpd, Integer.parseInt(tahun), null);
                     return Mono.zip(subKegiatanRepo.findAllByKodeOpdAndNipAndTahun(kodeOpd, nip, tahun).collectList(),
                                     penetapanMono)
                             .flatMapMany(tuple -> {
@@ -679,7 +679,9 @@ public class RenjaIndividuService {
                 req.kodeOpd(), req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
                 .flatMap(existing -> programRepo.save(new RenjaProgramIndividu(
                         existing.id(), existing.kodeOpd(), existing.nip(),
-                        existing.tahun(), existing.bulan(),
+                        existing.tahun(),
+                        existing.levelPegawai(),
+                        existing.bulan(),
                         existing.kodeProgram(),
                         existing.kodeIndikator(),
                         existing.kodeTarget(), existing.kodePagu(),
@@ -690,7 +692,9 @@ public class RenjaIndividuService {
                         existing.createdDate(), null, existing.createdBy(), null)))
                 .switchIfEmpty(Mono.defer(() -> programRepo.save(new RenjaProgramIndividu(
                         null, req.kodeOpd(), req.nip(),
-                        req.tahun(), req.bulan(),
+                        req.tahun(), 
+                        req.levelPegawai(),
+                        req.bulan(),
                         req.kodeProgram(),
                         req.kodeIndikator(),
                         req.kodeTarget(), kodePagu,
@@ -706,7 +710,9 @@ public class RenjaIndividuService {
                 req.kodeOpd(), req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
                 .flatMap(existing -> kegiatanRepo.save(new RenjaKegiatanIndividu(
                         existing.id(), existing.kodeOpd(), existing.nip(),
-                        existing.tahun(), existing.bulan(),
+                        existing.tahun(), 
+                        existing.levelPegawai(), 
+                        existing.bulan(),
                         existing.kodeKegiatan(),
                         existing.kodeIndikator(),
                         existing.kodeTarget(), existing.kodePagu(),
@@ -717,7 +723,9 @@ public class RenjaIndividuService {
                         existing.createdDate(), null, existing.createdBy(), null)))
                 .switchIfEmpty(Mono.defer(() -> kegiatanRepo.save(new RenjaKegiatanIndividu(
                         null, req.kodeOpd(), req.nip(),
-                        req.tahun(), req.bulan(),
+                        req.tahun(), 
+                        req.levelPegawai(), 
+                        req.bulan(),
                         req.kodeKegiatan(),
                         req.kodeIndikator(),
                         req.kodeTarget(), kodePagu,
@@ -733,7 +741,9 @@ public class RenjaIndividuService {
                 req.kodeOpd(), req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
                 .flatMap(existing -> subKegiatanRepo.save(new RenjaSubKegiatanIndividu(
                         existing.id(), existing.kodeOpd(), existing.nip(),
-                        existing.tahun(), existing.bulan(),
+                        existing.tahun(),
+                        existing.levelPegawai(), 
+                        existing.bulan(),
                         existing.kodeSubKegiatan(),
                         existing.kodeIndikator(),
                         existing.kodeTarget(), existing.kodePagu(),
@@ -745,7 +755,9 @@ public class RenjaIndividuService {
                         existing.createdDate(), null, existing.createdBy(), null)))
                 .switchIfEmpty(Mono.defer(() -> subKegiatanRepo.save(new RenjaSubKegiatanIndividu(
                         null, req.kodeOpd(), req.nip(),
-                        req.tahun(), req.bulan(),
+                        req.tahun(),
+                        req.levelPegawai(),
+                        req.bulan(),
                         req.kodeSubKegiatan(),
                         req.kodeIndikator(),
                         req.kodeTarget(), kodePagu,
@@ -1018,26 +1030,26 @@ public class RenjaIndividuService {
     // Penetapan Integration
     // ========================================================================
 
-    public Mono<PenetapanRenjaIndividuResponse> getPenetapanByNip(String nip, String kodeOpd, int tahun, String bulan) {
-        return penetapanClient.fetchRenjaIndividu(nip, kodeOpd, tahun)
+    public Mono<PenetapanRenjaIndividuResponse> getPenetapanByNip(String nip, String kodeOpd, int tahun, String levelPegawai, String bulan) {
+        return penetapanClient.fetchRenjaIndividu(nip, kodeOpd, tahun, levelPegawai)
                 .flatMap(data -> {
                     if (bulan == null || bulan.isBlank()) {
-                        return Mono.just(mapWithoutRealisasi(data, nip, kodeOpd, tahun));
+                        return Mono.just(mapWithoutRealisasi(data, nip, kodeOpd, tahun, levelPegawai));
                     }
-                    return fetchRealisasiAndMerge(data, nip, kodeOpd, tahun, bulan);
+                    return fetchRealisasiAndMerge(data, nip, kodeOpd, tahun, levelPegawai, bulan);
                 })
                 .defaultIfEmpty(new PenetapanRenjaIndividuResponse(
-                        nip, null, kodeOpd, tahun, parseInteger(bulan), List.of()
+                        nip, null, kodeOpd, tahun, levelPegawai, parseInteger(bulan), List.of()
                 ));
     }
 
-    public Mono<String> syncPenetapanRenjaIndividu(String nip, String kodeOpd, int tahun) {
-        return penetapanClient.syncRenjaIndividu(nip, kodeOpd, tahun);
+    public Mono<String> syncPenetapanRenjaIndividu(String nip, String kodeOpd, int tahun, String levelPegawai) {
+        return penetapanClient.syncRenjaIndividu(nip, kodeOpd, tahun, levelPegawai);
     }
 
     private Mono<PenetapanRenjaIndividuResponse> fetchRealisasiAndMerge(
             PenetapanRenjaIndividu.RenjaIndividuData data,
-            String nip, String kodeOpd, int tahun, String bulan
+            String nip, String kodeOpd, int tahun, String levelPegawai, String bulan
     ) {
         String tahunStr = String.valueOf(tahun);
 
@@ -1080,6 +1092,7 @@ public class RenjaIndividuService {
                             data.nama(),
                             data.kodeOpd() != null ? data.kodeOpd() : kodeOpd,
                             data.tahunAktif() != null ? data.tahunAktif() : tahun,
+                            data.levelPegawai() != null ? data.levelPegawai() : levelPegawai,
                             parseInteger(bulan),
                             renjas
                     );
@@ -1088,7 +1101,7 @@ public class RenjaIndividuService {
 
     private PenetapanRenjaIndividuResponse mapWithoutRealisasi(
             PenetapanRenjaIndividu.RenjaIndividuData data,
-            String nip, String kodeOpd, int tahun
+            String nip, String kodeOpd, int tahun, String levelPegawai
     ) {
         List<PenetapanRenjaIndividuResponse.RenjaPenetapanResponse> renjas = safeList(data.renjas()).stream()
                 .map(r -> mergeRenjaWithRealisasi(r, Map.of(), Map.of(), Map.of()))
@@ -1099,6 +1112,7 @@ public class RenjaIndividuService {
                 data.nama(),
                 data.kodeOpd() != null ? data.kodeOpd() : kodeOpd,
                 data.tahunAktif() != null ? data.tahunAktif() : tahun,
+                data.levelPegawai() != null ? data.levelPegawai() : levelPegawai,
                 null,
                 renjas
         );

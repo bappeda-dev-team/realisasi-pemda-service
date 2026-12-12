@@ -28,6 +28,7 @@ public record RenaksiIndividu(
         BigDecimal realisasi,
         String tahun,
         String bulan,
+        String levelPegawai,
         String satuan,
         RenaksiStatus status,
 
@@ -53,6 +54,7 @@ public record RenaksiIndividu(
             BigDecimal realisasi,
             String tahun,
             String bulan,
+            String levelPegawai,
             String satuan,
             RenaksiStatus status,
             JenisRealisasi jenisRealisasi,
@@ -62,7 +64,7 @@ public record RenaksiIndividu(
             String keteranganBuktiPendukung) {
         return new RenaksiIndividu(null, kodeOpd, nip, kodeRekin, kodeRenaksi,
                 kodePelaksanaan, realisasi,
-                tahun, bulan, satuan, status, jenisRealisasi,
+                tahun, bulan, levelPegawai, satuan, status, jenisRealisasi,
                 faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
                 null, null, null, null);
     }

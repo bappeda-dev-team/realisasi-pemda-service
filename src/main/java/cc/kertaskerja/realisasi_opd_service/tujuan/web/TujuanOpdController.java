@@ -145,8 +145,15 @@ public class TujuanOpdController {
 
     @PostMapping(value = "/upload/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload file bukti pendukung", description = "Mengunggah file dan mengembalikan string URL.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "File berhasil diunggah",
+                    content = @Content(schema = @Schema(type = "object", example = "{\"url\":\"https://example.com/bukti.pdf\"}"))),
+            @ApiResponse(responseCode = "400", description = "File tidak valid", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
+    })
     public Mono<java.util.Map<String, String>> uploadFile(
-            @Parameter(description = "File yang akan diupload", content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE))
+            @Parameter(description = "File bukti pendukung yang akan diunggah",
+                    required = true, content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE))
             @RequestPart("file") FilePart file) {
         return tujuanOpdService.uploadFile(file)
                 .map(url -> java.util.Map.of("url", url));

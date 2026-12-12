@@ -37,7 +37,7 @@ public class RekinController {
         this.rekinService = rekinService;
     }
 
-    @GetMapping("/kodeOpd/{kodeOpd}/tahun/{tahun}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Mencari rekin individu berdasarkan filter", description = "Endpoint untuk fitur pencarian rekin individu di frontend. Memvalidasi NIP ke service pegawai lalu mengambil data penetapan.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil mengambil data", content = @Content(schema = @Schema(implementation = PenetapanRekinIndividuResponse.class))),
@@ -48,18 +48,19 @@ public class RekinController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Mono<PenetapanRekinIndividuResponse> searchRekin(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun") @PathVariable String tahun,
-            @Parameter(description = "Bulan") @PathVariable String bulan,
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai", example = "level_1") @PathVariable String levelPegawai,
+            @Parameter(description = "Bulan (1-12) (opsional)", example = "1") @PathVariable String bulan,
             @Parameter(description = "Level Role (LEVEL_1, dll)") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip) {
+            @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank() || bulan == null || bulan.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd, tahun, dan bulan tidak boleh kosong");
         }
-        return rekinService.searchRekin(kodeOpd, tahun, bulan, levelRole, nip);
+        return rekinService.searchRekin(kodeOpd, tahun, levelPegawai, bulan, levelRole, nip);
     }
 
-    @GetMapping("/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/penetapan")
+    @GetMapping("/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/penetapan")
     @Operation(summary = "Integrasi penetapan dengan realisasi rekin individu", description = "Menggabungkan data penetapan (dari external service) dengan data realisasi rekin berdasarkan NIP, kode OPD, dan tahun. Parameter bulan bersifat opsional; jika tidak dikirim, hanya data penetapan tanpa realisasi yang dikembalikan.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data penetapan terintegrasi dengan realisasi", content = @Content(schema = @Schema(implementation = PenetapanRekinIndividuResponse.class))),
@@ -67,17 +68,18 @@ public class RekinController {
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
     })
     public Mono<PenetapanRekinIndividuResponse> getPenetapanByNipAndTahun(
-            @Parameter(description = "NIP pelaksana", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip,
             @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
             @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
-            @Parameter(description = "Bulan realisasi (opsional)", example = "1") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @RequestParam(required = false) String levelPegawai,
+            @Parameter(description = "Bulan (1-12) (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return rekinService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), bulan);
+        return rekinService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai, bulan);
     }
 
-    @GetMapping("/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}")
+    @GetMapping("/laporan/nip/{nip}/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}")
     @Operation(summary = "Laporan realisasi rekin individu per periode", description = "Mengambil total realisasi rekin individu yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN).")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi rekin individu", content = @Content(schema = @Schema(implementation = LaporanRealisasiRekinIndividuResponse.class))),
@@ -85,18 +87,19 @@ public class RekinController {
             @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content)
     })
     public Flux<LaporanRealisasiRekinIndividuResponse> getLaporanRealisasi(
-            @Parameter(description = "NIP pelaksana", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip,
             @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
-            @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
-            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN", example = "3") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @RequestParam(required = false) String levelPegawai,
+            @Parameter(description = "Jenis laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
+            @Parameter(description = "Bulan (1-12) (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return rekinService.getLaporanRealisasi(nip, kodeOpd, tahun, jenisLaporan, bulan);
+        return rekinService.getLaporanRealisasi(nip, kodeOpd, tahun, levelPegawai, jenisLaporan, bulan);
     }
 
-    @GetMapping("/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
+    @GetMapping("/laporan/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/jenisLaporan/{jenisLaporan}/levelRole/{levelRole}/nip/{nip}")
     @Operation(summary = "Laporan realisasi rekin individu per periode (OPD)", description = "Mengambil total realisasi rekin individu yang dikelompokkan berdasarkan periode (BULANAN, TRIWULAN, TAHUNAN) untuk NIP tertentu.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Data laporan realisasi rekin individu", content = @Content(schema = @Schema(implementation = LaporanRealisasiRekinIndividuResponse.class))),
@@ -106,16 +109,17 @@ public class RekinController {
     })
     @PreAuthorize("hasAnyAuthority('super_admin', 'ROLE_SUPER_ADMIN', 'admin_opd', 'ROLE_ADMIN_OPD')")
     public Flux<LaporanRealisasiRekinIndividuResponse> getLaporanRealisasiByOpd(
-            @Parameter(description = "Kode OPD") @PathVariable String kodeOpd,
-            @Parameter(description = "Tahun laporan") @PathVariable String tahun,
-            @Parameter(description = "Jenis periode laporan") @PathVariable JenisLaporan jenisLaporan,
-            @Parameter(description = "Level Role") @PathVariable String levelRole,
-            @Parameter(description = "NIP Pegawai") @PathVariable String nip,
-            @Parameter(description = "Nomor bulan (1-12), wajib jika BULANAN") @RequestParam(required = false) String bulan) {
+            @Parameter(description = "Kode OPD", example = "1.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
+            @Parameter(description = "Tahun laporan", example = "2026") @PathVariable String tahun,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @RequestParam(required = false) String levelPegawai,
+            @Parameter(description = "Jenis periode laporan", example = "TAHUNAN") @PathVariable JenisLaporan jenisLaporan,
+            @Parameter(description = "Level Role", example = "LEVEL_1") @PathVariable String levelRole,
+            @Parameter(description = "NIP Pegawai", example = "198012312005011001") @PathVariable String nip,
+            @Parameter(description = "Nomor bulan (1-12) (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter kodeOpd dan tahun tidak boleh kosong");
         }
-        return rekinService.getLaporanRealisasiByOpd(kodeOpd, tahun, jenisLaporan, bulan, levelRole, nip);
+        return rekinService.getLaporanRealisasiByOpd(kodeOpd, tahun, levelPegawai, jenisLaporan, bulan, levelRole, nip);
     }
 
 
@@ -134,7 +138,7 @@ public class RekinController {
     }
 
     @PostMapping("/faktor-penunjang")
-    @Operation(summary = "Perbarui faktor penunjang realisasi", description = "Memperbarui faktor_penunjang pada data realisasi yang cocok dengan composite key.")
+    @Operation(summary = "Faktor penunjang rekin", description = "Faktor penunjang realisasi rekin")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = RekinIndividu.class))),
             @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),
@@ -149,7 +153,7 @@ public class RekinController {
     }
 
     @PostMapping("/faktor-penghambat")
-    @Operation(summary = "Perbarui faktor penghambat realisasi", description = "Memperbarui faktor_penghambat pada data realisasi yang cocok dengan composite key.")
+    @Operation(summary = "Faktor penghambat rekin", description = "Faktor penghambat realisasi rekin")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = RekinIndividu.class))),
             @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),

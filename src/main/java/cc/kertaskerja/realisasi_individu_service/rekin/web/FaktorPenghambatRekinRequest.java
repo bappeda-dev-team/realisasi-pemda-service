@@ -23,8 +23,11 @@ public record FaktorPenghambatRekinRequest(
 
         @NotNull(message = "Bulan tidak boleh kosong")
         @NotEmpty(message = "Bulan tidak boleh kosong")
-        @Schema(description = "Bulan realisasi", example = "Januari")
+        @Schema(description = "Bulan realisasi", example = "1")
         String bulan,
+
+        @Schema(description = "Level Pegawai realisasi", example = "level_1")
+        String levelPegawai,
 
         @NotNull(message = "Kode PK rekin tidak boleh kosong")
         @NotEmpty(message = "Kode PK rekin tidak boleh kosong")
