@@ -101,6 +101,7 @@ public class SasaranOpdService {
                                 existing.faktorPenghambat(),
                                 existing.buktiPendukung(),
                                 existing.keteranganBuktiPendukung(),
+                                existing.keterangan(),
                                 existing.createdBy(), existing.createdDate(),
                                 null, null
                         )
@@ -111,7 +112,7 @@ public class SasaranOpdService {
                                 kodeSasaranOpd, kodeIndikator, kodeTarget,
                                 realisasi,
                                 jenisRealisasi,
-                                "", "", null, null,
+                                "", "", null, null, null,
                                 null, null, null, null
                         )
                 )));
@@ -244,6 +245,7 @@ public class SasaranOpdService {
                                 existing.faktorPenunjang(), existing.faktorPenghambat(),
                                 req.buktiPendukung() != null ? req.buktiPendukung() : existing.buktiPendukung(),
                                 req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                                req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                                 existing.createdBy(), existing.createdDate(), null, null)))
                 .switchIfEmpty(Mono.defer(() -> sasaranOpdRepository.save(
                         new SasaranOpd(
@@ -252,7 +254,7 @@ public class SasaranOpdService {
                                 BigDecimal.valueOf(req.realisasi()),
                                 jenisRealisasi,
                                 "", "",
-                                req.buktiPendukung(), req.keteranganBuktiPendukung(),
+                                req.buktiPendukung(), req.keteranganBuktiPendukung(), req.keterangan(),
                                 null, null, null, null))));
     }
 
@@ -265,7 +267,7 @@ public class SasaranOpdService {
                 entity.faktorPenunjang(), entity.faktorPenghambat(),
                 null, null, null, null, null, null, null, null, null,
                 entity.jenisRealisasi(),
-                entity.createdBy(), entity.lastModifiedBy(), entity.buktiPendukung(), entity.keteranganBuktiPendukung());
+                entity.createdBy(), entity.lastModifiedBy(), entity.buktiPendukung(), entity.keteranganBuktiPendukung(), entity.keterangan());
     }
 
     private Mono<SasaranOpdResponse> applyPenetapan(Mono<SasaranOpdResponse> responseMono, String kodeOpd, String tahun) {
@@ -303,7 +305,7 @@ public class SasaranOpdService {
                     response.realisasi(), response.faktorPenunjang(), response.faktorPenghambat(),
                     penetapan.sasaranOpd(), null, null, null, null, null, null, null, null,
                     response.jenisRealisasi(),
-                    response.createdBy(), response.lastModifiedBy(), response.buktiPendukung(), response.keteranganBuktiPendukung());
+                    response.createdBy(), response.lastModifiedBy(), response.buktiPendukung(), response.keteranganBuktiPendukung(), response.keterangan());
         }
 
         var matchedTarget = matchedIndikator.get().targets().stream()
@@ -326,7 +328,7 @@ public class SasaranOpdService {
                 target, satuan,
                 capaianResult.capaian(), capaianResult.keteranganCapaian(),
                 response.jenisRealisasi(),
-                response.createdBy(), response.lastModifiedBy(), response.buktiPendukung(), response.keteranganBuktiPendukung()
+                response.createdBy(), response.lastModifiedBy(), response.buktiPendukung(), response.keteranganBuktiPendukung(), response.keterangan()
         );
     }
 
@@ -427,11 +429,13 @@ public class SasaranOpdService {
         String faktorPenunjang = matched != null ? matched.faktorPenunjang() : null;
         String faktorPenghambat = matched != null ? matched.faktorPenghambat() : null;
         String buktiPendukung = matched != null ? matched.buktiPendukung() : null;
+        String keteranganBuktiPendukung = matched != null ? matched.keteranganBuktiPendukung() : null;
+        String keterangan = matched != null ? matched.keterangan() : null;
         var capaianResult = SasaranOpd.hitungCapaian(realisasiValue, t.target());
         return new SasaranOpdPenetapanResponse.TargetPenetapan(
                 t.kodeTarget(), t.satuan(), t.target(),
                 realisasiValue, capaianResult.capaian(), capaianResult.keteranganCapaian(),
-                faktorPenunjang, faktorPenghambat, buktiPendukung
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan
         );
     }
 
@@ -470,6 +474,7 @@ public class SasaranOpdService {
                             existing.faktorPenghambat(),
                             filePath,
                             existing.keteranganBuktiPendukung(),
+                            existing.keterangan(),
                             existing.createdBy(),
                             existing.createdDate(),
                             existing.lastModifiedDate(),

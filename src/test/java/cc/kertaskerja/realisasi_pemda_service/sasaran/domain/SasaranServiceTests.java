@@ -47,15 +47,15 @@ public class SasaranServiceTests {
         SasaranRequest request = new SasaranRequest(
                 1L, "SAS-1", "IND-1", "TAR-1", 50.0, "%",
                 "2026", "1",
-                JenisRealisasi.NAIK, "http://old-bukti", "Keterangan"
+                JenisRealisasi.NAIK, "http://old-bukti", "Keterangan", "Catatan sasaran"
         );
         Sasaran existing = Sasaran.of(
                 "SAS-1", "IND-1", "TAR-1", 40.0, "%", "2026", "1",
-                "Faktor Penunjang", "Faktor Penghambat", JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "http://old-bukti", "Keterangan"
+                "Faktor Penunjang", "Faktor Penghambat", JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "http://old-bukti", "Keterangan", "Catatan sasaran"
         );
         Sasaran updated = Sasaran.of(
                 "SAS-1", "IND-1", "TAR-1", 50.0, "%", "2026", "1",
-                "Faktor Penunjang", "Faktor Penghambat", JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "http://old-bukti", "Keterangan"
+                "Faktor Penunjang", "Faktor Penghambat", JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "http://old-bukti", "Keterangan", "Catatan sasaran"
         );
 
         when(sasaranRepository.findById(1L)).thenReturn(Mono.just(existing));
@@ -76,12 +76,12 @@ public class SasaranServiceTests {
         SasaranRequest request = new SasaranRequest(
                 null, "SAS-1", "IND-1", "TAR-1", 50.0, "%",
                 "2026", "1",
-                JenisRealisasi.NAIK, "http://new-file.pdf", "Keterangan"
+                JenisRealisasi.NAIK, "http://new-file.pdf", "Keterangan", "Catatan sasaran"
         );
 
         Sasaran baru = SasaranService.buildUnchekcedRealisasiSasaran(
                 "SAS-1", "IND-1", "TAR-1", 50.0, "%", "2026", "1",
-                JenisRealisasi.NAIK, "http://new-file.pdf", "Keterangan"
+                JenisRealisasi.NAIK, "http://new-file.pdf", "Keterangan", "Catatan sasaran"
         );
 
         when(sasaranRepository.findFirstByKodeSasaranPemdaAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
@@ -167,7 +167,7 @@ public class SasaranServiceTests {
 
         Sasaran realisasi = Sasaran.of(
                 "SAS-1", "IND-1", "TAR-1", 80.0, "%", "2026", "3",
-                "", "", JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "file.pdf", "keterangan");
+                "", "", JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "file.pdf", "keterangan", "Catatan sasaran");
 
         when(penetapanClient.fetchSasaranPemda(2026)).thenReturn(Mono.just(List.of(data)));
         when(sasaranRepository.findAllByTahunAndBulan("2026", "3")).thenReturn(Flux.just(realisasi));
@@ -193,6 +193,7 @@ public class SasaranServiceTests {
                     assertEquals(80.0, normal.targets().getFirst().realisasi());
                     assertEquals(80.0, normal.targets().getFirst().capaian());
                     assertEquals(JenisRealisasi.NAIK, normal.targets().getFirst().jenisRealisasi());
+                    assertEquals("Catatan sasaran", normal.targets().getFirst().keterangan());
                     return true;
                 })
                 .verifyComplete();

@@ -126,4 +126,11 @@ public class SasaranController {
             @RequestBody @Valid FaktorPenghambatSasaranRequest req) {
         return sasaranService.updateFaktorPenghambat(req);
     }
+
+    @PostMapping("/keterangan")
+    @Operation(summary = "Perbarui keterangan sasaran", description = "Memperbarui hanya field keterangan pada realisasi sasaran pemda.")
+    public Mono<Sasaran> updateKeterangan(
+            @RequestBody @Valid KeteranganRequest req) {
+        return sasaranService.updateKeterangan(req);
+    }
 }

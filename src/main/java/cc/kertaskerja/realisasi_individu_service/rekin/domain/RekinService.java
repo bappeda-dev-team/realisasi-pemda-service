@@ -11,6 +11,7 @@ import cc.kertaskerja.realisasi_individu_service.rekin.web.LaporanRealisasiRekin
 import cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse;
 import cc.kertaskerja.realisasi_individu_service.rekin.web.RekinRequest;
 import cc.kertaskerja.realisasi_individu_service.rekin.web.RekinResponse;
+import cc.kertaskerja.realisasi_individu_service.rekin.web.KeteranganRekinRequest;
 import cc.kertaskerja.integration.kepegawaian.PegawaiClient;
 import cc.kertaskerja.integration.upload.UploadClient;
 import org.slf4j.Logger;
@@ -107,6 +108,7 @@ public class RekinService {
                             existing.faktorPenunjang(), existing.faktorPenghambat(),
                             bukti != null && !bukti.isBlank() ? bukti : existing.buktiPendukung(),
                             req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                            req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                             existing.createdBy(), existing.lastModifiedBy(),
                             existing.createdDate(), existing.lastModifiedDate()
                     );
@@ -118,7 +120,7 @@ public class RekinService {
                             req.kodePkRekin(), req.kodeIndikatorPKrekin(), req.kodeTargetPKrekin(),
                             req.kodeSasaranOpd(),
                             req.realisasi(), jenisRealisasi,
-                            "", "", bukti, req.keteranganBuktiPendukung());
+                            "", "", bukti, req.keteranganBuktiPendukung(), req.keterangan());
                     return repository.save(newEntity);
                 }));
     }
@@ -184,7 +186,7 @@ public class RekinService {
                 response.faktorPenunjang(), response.faktorPenghambat(), response.buktiPendukung(),
                 response.createdBy(), response.lastModifiedBy(),
                 response.createdDate(), response.lastModifiedDate(),
-                matchingTarget.target(), capaianResult.capaian(), capaianResult.keteranganCapaian(), response.keteranganBuktiPendukung()
+                matchingTarget.target(), capaianResult.capaian(), capaianResult.keteranganCapaian(), response.keteranganBuktiPendukung(), response.keterangan()
         );
     }
 
@@ -202,7 +204,7 @@ public class RekinService {
                             existing.kodeSasaranOpd(),
                             existing.realisasi(), existing.jenisRealisasi(),
                             req.faktorPenunjang(),
-                            existing.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(),
+                            existing.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(), existing.keterangan(),
                             existing.createdBy(), existing.lastModifiedBy(),
                             existing.createdDate(), existing.lastModifiedDate()
                     );
@@ -224,12 +226,24 @@ public class RekinService {
                             existing.kodeSasaranOpd(),
                             existing.realisasi(), existing.jenisRealisasi(),
                             existing.faktorPenunjang(),
-                            req.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(),
+                            req.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(), existing.keterangan(),
                             existing.createdBy(), existing.lastModifiedBy(),
                             existing.createdDate(), existing.lastModifiedDate()
                     );
                     return repository.save(updated);
-                });
+                 });
+    }
+
+    public Mono<RekinIndividu> updateKeterangan(KeteranganRekinRequest req) {
+        return repository
+                .findFirstByKodeOpdAndNipAndTahunAndBulanAndLevelPegawaiAndKodePkRekinAndKodeIndikatorPkRekinAndKodeTargetPkRekin(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.bulan(), req.levelPegawai(),
+                        req.kodePkRekin(), req.kodeIndikatorPKrekin(), req.kodeTargetPKrekin())
+                .switchIfEmpty(Mono.defer(() -> repository.save(RekinIndividu.of(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.bulan(), req.levelPegawai(),
+                        req.kodePkRekin(), req.kodeIndikatorPKrekin(), req.kodeTargetPKrekin(),
+                         null, null, null, "", "", "", "", req.keterangan()))))
+                .flatMap(existing -> repository.save(existing.withKeterangan(req.keterangan())));
     }
 
     public reactor.core.publisher.Flux<RekinResponse> getAllByKodeOpdAndTahunAndBulanAndLevelPegawai(String kodeOpd, String tahun, String bulan, String levelPegawai) {
@@ -544,7 +558,7 @@ public class RekinService {
         List<PenetapanRekinIndividuResponse.TargetPenetapanResponse> targets = indikator.targetPk().stream()
                 .map(t -> new PenetapanRekinIndividuResponse.TargetPenetapanResponse(
                         t.id(), t.kodeTargetPk(), t.tahun(), t.target(), t.satuan(),
-                        null, null, null, null, null, null, null, null
+                        null, null, null, null, null, null, null, null, null
                 ))
                 .toList();
         return new PenetapanRekinIndividuResponse.IndikatorPenetapanResponse(
@@ -633,11 +647,12 @@ public class RekinService {
         String faktorPenghambat = local != null ? local.faktorPenghambat() : null;
         String buktiPendukung = local != null ? local.buktiPendukung() : null;
         String keteranganBuktiPendukung = local != null ? local.keteranganBuktiPendukung() : null;
+        String keterangan = local != null ? local.keterangan() : null;
         String jenisRealisasi = local != null && local.jenisRealisasi() != null ? local.jenisRealisasi().name() : null;
         return new PenetapanRekinIndividuResponse.TargetPenetapanResponse(
                 target.id(), target.kodeTargetPk(), target.tahun(), target.target(), target.satuan(),
                 realisasiValue, capaianResult.capaian(), capaianResult.keteranganCapaian(),
-                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, jenisRealisasi
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan, jenisRealisasi
         );
     }
 

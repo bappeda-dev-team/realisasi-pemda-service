@@ -45,8 +45,20 @@ public record PenetapanRekinIndividuResponse(
             @JsonProperty("faktor_penghambat") String faktorPenghambat,
             @JsonProperty("bukti_pendukung") String buktiPendukung,
             @JsonProperty("keterangan_bukti_pendukung") String keteranganBuktiPendukung,
+            @JsonProperty("keterangan") String keterangan,
             @JsonProperty("jenis_realisasi") String jenisRealisasi
-    ) {}
+    ) {
+        public PelaksanaanPenetapanResponse(
+                Long id, String kodePelaksanaan, Integer bulanPelaksanaan, Integer bobotPelaksanaan,
+                Double realisasi, Double capaian, String keteranganCapaian,
+                String faktorPenunjang, String faktorPenghambat, String buktiPendukung,
+                String keteranganBuktiPendukung, String jenisRealisasi
+        ) {
+            this(id, kodePelaksanaan, bulanPelaksanaan, bobotPelaksanaan, realisasi, capaian,
+                    keteranganCapaian, faktorPenunjang, faktorPenghambat, buktiPendukung,
+                    keteranganBuktiPendukung, null, jenisRealisasi);
+        }
+    }
 
     public record IndikatorPenetapanResponse(
             Long id,
@@ -68,6 +80,18 @@ public record PenetapanRekinIndividuResponse(
             @JsonProperty("faktor_penghambat") String faktorPenghambat,
             @JsonProperty("bukti_pendukung") String buktiPendukung,
             @JsonProperty("keterangan_bukti_pendukung") String keteranganBuktiPendukung,
+            @JsonProperty("keterangan") String keterangan,
             @JsonProperty("jenis_realisasi") String jenisRealisasi
-    ) {}
+    ) {
+        public TargetPenetapanResponse(
+                Long id, String kodeTargetPk, Integer tahun, Double target, String satuan,
+                Double realisasi, Double capaian, String keteranganCapaian,
+                String faktorPenunjang, String faktorPenghambat, String buktiPendukung,
+                String keteranganBuktiPendukung, String jenisRealisasi
+        ) {
+            this(id, kodeTargetPk, tahun, target, satuan, realisasi, capaian, keteranganCapaian,
+                    faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                    null, jenisRealisasi);
+        }
+    }
 }

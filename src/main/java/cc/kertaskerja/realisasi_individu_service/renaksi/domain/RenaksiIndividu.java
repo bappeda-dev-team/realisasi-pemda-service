@@ -40,10 +40,49 @@ public record RenaksiIndividu(
         @Column("bukti_pendukung") String buktiPendukung,
         @Column("keterangan_bukti_pendukung") String keteranganBuktiPendukung,
 
+        @Column("keterangan") String keterangan,
+
         @CreatedBy @Column("created_by") String createdBy,
         @LastModifiedBy @Column("last_modified_by") String lastModifiedBy,
         @CreatedDate @Column("created_date") Instant createdDate,
         @LastModifiedDate @Column("last_modified_date") Instant lastModifiedDate) {
+    public RenaksiIndividu(
+            Long id, String kodeOpd, String nip, String kodeRekin, String kodeRenaksi,
+            String kodePelaksanaan, BigDecimal realisasi, String tahun, String bulan,
+            String levelPegawai, String satuan, RenaksiStatus status, JenisRealisasi jenisRealisasi,
+            String faktorPenunjang, String faktorPenghambat, String buktiPendukung,
+            String keteranganBuktiPendukung, String createdBy, String lastModifiedBy,
+            Instant createdDate, Instant lastModifiedDate
+    ) {
+        this(id, kodeOpd, nip, kodeRekin, kodeRenaksi, kodePelaksanaan, realisasi, tahun, bulan,
+                levelPegawai, satuan, status, jenisRealisasi, faktorPenunjang, faktorPenghambat,
+                buktiPendukung, keteranganBuktiPendukung, null, createdBy, lastModifiedBy,
+                createdDate, lastModifiedDate);
+    }
+
+    public static RenaksiIndividu of(
+            String kodeOpd,
+            String nip,
+            String kodeRekin,
+            String kodeRenaksi,
+            String kodePelaksanaan,
+            BigDecimal realisasi,
+            String tahun,
+            String bulan,
+            String levelPegawai,
+            String satuan,
+            RenaksiStatus status,
+            JenisRealisasi jenisRealisasi,
+            String faktorPenunjang,
+            String faktorPenghambat,
+            String buktiPendukung,
+            String keteranganBuktiPendukung
+    ) {
+        return of(kodeOpd, nip, kodeRekin, kodeRenaksi, kodePelaksanaan, realisasi,
+                tahun, bulan, levelPegawai, satuan, status, jenisRealisasi,
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, null);
+    }
+
     public static RenaksiIndividu of(
             String kodeOpd,
             String nip,
@@ -61,12 +100,21 @@ public record RenaksiIndividu(
             String faktorPenunjang,
             String faktorPenghambat,
             String buktiPendukung,
-            String keteranganBuktiPendukung) {
+            String keteranganBuktiPendukung,
+            String keterangan) {
         return new RenaksiIndividu(null, kodeOpd, nip, kodeRekin, kodeRenaksi,
                 kodePelaksanaan, realisasi,
                 tahun, bulan, levelPegawai, satuan, status, jenisRealisasi,
-                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan,
                 null, null, null, null);
+    }
+
+    public RenaksiIndividu withKeterangan(String keterangan) {
+        return new RenaksiIndividu(
+                id, kodeOpd, nip, kodeRekin, kodeRenaksi, kodePelaksanaan,
+                realisasi, tahun, bulan, levelPegawai, satuan, status, jenisRealisasi,
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                keterangan, createdBy, lastModifiedBy, createdDate, lastModifiedDate);
     }
 
     public record CapaianResult(Double capaian, String keteranganCapaian) {}

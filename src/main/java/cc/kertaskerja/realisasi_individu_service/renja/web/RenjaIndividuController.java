@@ -12,6 +12,9 @@ import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.FaktorPen
 import cc.kertaskerja.realisasi_individu_service.renja.web.kegiatan.FaktorPenghambatTargetRenjaKegiatanRequest;
 import cc.kertaskerja.realisasi_individu_service.renja.web.program.FaktorPenghambatTargetRenjaProgramRequest;
 import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.FaktorPenghambatTargetRenjaSubKegiatanRequest;
+import cc.kertaskerja.realisasi_individu_service.renja.web.program.KeteranganTargetRenjaProgramRequest;
+import cc.kertaskerja.realisasi_individu_service.renja.web.kegiatan.KeteranganTargetRenjaKegiatanRequest;
+import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.KeteranganTargetRenjaSubKegiatanRequest;
 import cc.kertaskerja.realisasi_individu_service.renja.web.program.LaporanRealisasiRenjaProgramIndividuResponse;
 import cc.kertaskerja.realisasi_individu_service.renja.web.kegiatan.RenjaIndividuKegiatanRequest;
 import cc.kertaskerja.realisasi_individu_service.renja.web.program.RenjaIndividuProgramRequest;
@@ -448,6 +451,24 @@ public class RenjaIndividuController {
                     content = @Content(schema = @Schema(implementation = FaktorPenghambatTargetRenjaSubKegiatanRequest.class)))
             @RequestBody @Valid FaktorPenghambatTargetRenjaSubKegiatanRequest req) {
         return renjaIndividuService.updateFaktorPenghambatSubKegiatan(req);
+    }
+
+    @PostMapping("/program/keterangan")
+    public Mono<RenjaProgramIndividu> updateKeteranganProgram(
+            @RequestBody @Valid KeteranganTargetRenjaProgramRequest req) {
+        return renjaIndividuService.updateKeteranganProgram(req);
+    }
+
+    @PostMapping("/kegiatan/keterangan")
+    public Mono<RenjaKegiatanIndividu> updateKeteranganKegiatan(
+            @RequestBody @Valid KeteranganTargetRenjaKegiatanRequest req) {
+        return renjaIndividuService.updateKeteranganKegiatan(req);
+    }
+
+    @PostMapping("/subkegiatan/keterangan")
+    public Mono<RenjaSubKegiatanIndividu> updateKeteranganSubKegiatan(
+            @RequestBody @Valid KeteranganTargetRenjaSubKegiatanRequest req) {
+        return renjaIndividuService.updateKeteranganSubKegiatan(req);
     }
 
     @PostMapping(value = "/upload/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

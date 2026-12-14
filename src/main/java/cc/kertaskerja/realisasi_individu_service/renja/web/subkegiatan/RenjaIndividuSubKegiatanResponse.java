@@ -24,6 +24,7 @@ public record RenjaIndividuSubKegiatanResponse(
         String faktorPenunjang,
         String faktorPenghambat,
         String buktiPendukung,
+        String keterangan,
         String createdBy,
         String lastModifiedBy
 ) {}

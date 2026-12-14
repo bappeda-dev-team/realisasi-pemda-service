@@ -49,6 +49,9 @@ public record SasaranOpd(
         @Column("keterangan_bukti_pendukung")
         String keteranganBuktiPendukung,
 
+        @Column("keterangan")
+        String keterangan,
+
         @CreatedBy
         @Column("created_by")
         String createdBy,
@@ -71,10 +74,11 @@ public record SasaranOpd(
             String kodeIndikator,
             String kodeTarget,
             BigDecimal realisasi,
-            JenisRealisasi jenisRealisasi
+            JenisRealisasi jenisRealisasi,
+            String keterangan
     ) {
         return new SasaranOpd(null, kodeOpd, tahun, bulan, kodeSasaranOpd, kodeIndikator, kodeTarget,
-                realisasi, jenisRealisasi, "", "", null, null,
+                realisasi, jenisRealisasi, "", "", null, null, keterangan,
                 null, null, null, null);
     }
 
@@ -94,13 +98,13 @@ public record SasaranOpd(
 
     public SasaranOpd withFaktorPenunjang(String faktorPenunjang) {
         return new SasaranOpd(id, kodeOpd, tahun, bulan, kodeSasaranOpd, kodeIndikator, kodeTarget,
-                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan,
                 createdBy, createdDate, lastModifiedDate, lastModifiedBy);
     }
 
     public SasaranOpd withFaktorPenghambat(String faktorPenghambat) {
         return new SasaranOpd(id, kodeOpd, tahun, bulan, kodeSasaranOpd, kodeIndikator, kodeTarget,
-                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan,
                 createdBy, createdDate, lastModifiedDate, lastModifiedBy);
     }
 }

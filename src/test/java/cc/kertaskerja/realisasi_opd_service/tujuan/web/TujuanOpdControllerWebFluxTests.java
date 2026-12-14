@@ -59,7 +59,8 @@ class TujuanOpdControllerWebFluxTests {
                                         null,
                                         null,
                                         null,
-                                        null
+                                        "dokumen pendukung",
+                                        "catatan tujuan opd"
                                 ))
                         ))
                 ))
@@ -79,7 +80,9 @@ class TujuanOpdControllerWebFluxTests {
                 .jsonPath("$.tahun").isEqualTo(2026)
                 .jsonPath("$.tujuanOpds[0].kode_tujuan_opd").isEqualTo("TUJ-OPD-193")
                 .jsonPath("$.tujuanOpds[0].indikators[0].kode_indikator").isEqualTo("IND-59")
-                .jsonPath("$.tujuanOpds[0].indikators[0].targets[0].realisasi").isEqualTo(80.0);
+                .jsonPath("$.tujuanOpds[0].indikators[0].targets[0].realisasi").isEqualTo(80.0)
+                .jsonPath("$.tujuanOpds[0].indikators[0].targets[0].keterangan_bukti_pendukung").isEqualTo("dokumen pendukung")
+                .jsonPath("$.tujuanOpds[0].indikators[0].targets[0].keterangan").isEqualTo("catatan tujuan opd");
     }
 
     @ParameterizedTest
@@ -133,7 +136,7 @@ class TujuanOpdControllerWebFluxTests {
         TujuanOpdResponse response = new TujuanOpdResponse(
                 1L, "5.01.5.05.0.00.01.0000", 2026, 1, "TUJ-1", "IND-1", "TGT-1",
                 75.5, null, null, null, null, null, null, null, 100.0, "%", 26.0, null,
-                JenisRealisasi.TURUN, null, null, null, null
+                JenisRealisasi.TURUN, null, null, null, null, "catatan tujuan opd"
         );
 
         when(tujuanOpdService.submitRealisasiTujuanOpd(any())).thenReturn(Mono.just(response));
@@ -147,7 +150,8 @@ class TujuanOpdControllerWebFluxTests {
                   "tahun": "2026",
                   "bulan": "1",
                   "kodeOpd": "5.01.5.05.0.00.01.0000",
-                  "jenisRealisasi": "TURUN"
+                  "jenisRealisasi": "TURUN",
+                  "keterangan": "catatan tujuan opd"
                 }
                 """;
 
@@ -162,6 +166,8 @@ class TujuanOpdControllerWebFluxTests {
                 .expectBody(TujuanOpdResponse.class)
                 .isEqualTo(response);
 
-        verify(tujuanOpdService).submitRealisasiTujuanOpd(argThat(req -> req.jenisRealisasi() == JenisRealisasi.TURUN));
+        verify(tujuanOpdService).submitRealisasiTujuanOpd(argThat(req ->
+                req.jenisRealisasi() == JenisRealisasi.TURUN
+                        && "catatan tujuan opd".equals(req.keterangan())));
     }
 }

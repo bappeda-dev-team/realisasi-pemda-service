@@ -18,6 +18,7 @@ import cc.kertaskerja.integration.penetapan.PenetapanSasaranPemdaClient;
 import cc.kertaskerja.integration.penetapan.sasaran_pemda.PenetapanSasaranPemda;
 import cc.kertaskerja.realisasi_pemda_service.sasaran.web.PenetapanSasaranPemdaListResponse;
 import cc.kertaskerja.realisasi_pemda_service.sasaran.web.SasaranPemdaPenetapanResponse;
+import cc.kertaskerja.realisasi_pemda_service.sasaran.web.KeteranganRequest;
 
 import java.util.HashMap;
 import java.util.List;
@@ -51,7 +52,7 @@ public class SasaranService {
                                     req.kodeSasaranPemda(), req.kodeIndikator(), req.kodeTarget(),
                                     req.realisasi(), req.satuan(),
                                     req.tahun(), req.bulan(),
-                                    req.jenisRealisasi(), bukti, req.keteranganBuktiPendukung());
+                                    req.jenisRealisasi(), bukti, req.keteranganBuktiPendukung(), req.keterangan());
                             return sasaranRepository.save(baru);
                         }));
             }
@@ -64,7 +65,7 @@ public class SasaranService {
                                 req.kodeSasaranPemda(), req.kodeIndikator(), req.kodeTarget(),
                                 req.realisasi(), req.satuan(),
                                 req.tahun(), req.bulan(),
-                                req.jenisRealisasi(), bukti, req.keteranganBuktiPendukung());
+                                req.jenisRealisasi(), bukti, req.keteranganBuktiPendukung(), req.keterangan());
                         return sasaranRepository.save(baru);
                     }));
     }
@@ -85,6 +86,7 @@ public class SasaranService {
                 SasaranStatus.UNCHECKED,
                 buktiPendukung != null && !buktiPendukung.isBlank() ? buktiPendukung : existing.buktiPendukung(),
                 req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                 existing.createdBy(),
                 existing.createdDate(),
                 existing.lastModifiedDate(),
@@ -92,7 +94,7 @@ public class SasaranService {
         );
     }
 
-    public static Sasaran buildUnchekcedRealisasiSasaran(String kodeSasaranPemda, String kodeIndikator, String kodeTarget, Double realisasi, String satuan, String tahun, String bulan, JenisRealisasi jenisRealisasi, String buktiPendukung, String keteranganBuktiPendukung) {
+    public static Sasaran buildUnchekcedRealisasiSasaran(String kodeSasaranPemda, String kodeIndikator, String kodeTarget, Double realisasi, String satuan, String tahun, String bulan, JenisRealisasi jenisRealisasi, String buktiPendukung, String keteranganBuktiPendukung, String keterangan) {
         return Sasaran.of(kodeSasaranPemda,
                 kodeIndikator,
                 kodeTarget, realisasi, satuan, tahun, bulan,
@@ -101,7 +103,8 @@ public class SasaranService {
                 jenisRealisasi,
                 SasaranStatus.UNCHECKED,
                 buktiPendukung,
-                keteranganBuktiPendukung);
+                keteranganBuktiPendukung,
+                keterangan);
     }
 
     public Flux<LaporanRealisasiSasaranResponse> getLaporanRealisasi(String tahun, JenisLaporan jenisLaporan, String bulan) {
@@ -188,6 +191,7 @@ public class SasaranService {
                             SasaranStatus.UNCHECKED,
                             existing.buktiPendukung(),
                             existing.keteranganBuktiPendukung(),
+                            existing.keterangan(),
                             existing.createdBy(),
                             existing.createdDate(),
                             existing.lastModifiedDate(),
@@ -217,13 +221,45 @@ public class SasaranService {
                             SasaranStatus.UNCHECKED,
                             existing.buktiPendukung(),
                             existing.keteranganBuktiPendukung(),
+                            existing.keterangan(),
                             existing.createdBy(),
                             existing.createdDate(),
                             existing.lastModifiedDate(),
                             existing.lastModifiedBy()
                     );
                     return sasaranRepository.save(updated);
-                });
+                 });
+    }
+
+    public Mono<Sasaran> updateKeterangan(KeteranganRequest req) {
+        return sasaranRepository
+                .findFirstByKodeSasaranPemdaAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
+                        req.kodeSasaranPemda(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                .switchIfEmpty(Mono.defer(() -> sasaranRepository.save(buildUnchekcedRealisasiSasaran(
+                        req.kodeSasaranPemda(), req.kodeIndikator(), req.kodeTarget(),
+                        null, "", req.tahun(), req.bulan(), null,
+                        "", null, req.keterangan()))))
+                .flatMap(existing -> sasaranRepository.save(new Sasaran(
+                        existing.id(),
+                        existing.kodeSasaranPemda(),
+                        existing.kodeIndikator(),
+                        existing.kodeTarget(),
+                        existing.realisasi(),
+                        existing.satuan(),
+                        existing.tahun(),
+                        existing.bulan(),
+                        existing.faktorPenunjang(),
+                        existing.faktorPenghambat(),
+                        existing.jenisRealisasi(),
+                        SasaranStatus.UNCHECKED,
+                        existing.buktiPendukung(),
+                        existing.keteranganBuktiPendukung(),
+                        req.keterangan(),
+                        existing.createdBy(),
+                        existing.createdDate(),
+                        existing.lastModifiedDate(),
+                        existing.lastModifiedBy()
+                )));
     }
 
     public Mono<String> uploadFile(FilePart file) {
@@ -336,6 +372,7 @@ public class SasaranService {
         String faktorPenghambat = matched != null ? matched.faktorPenghambat() : null;
         String buktiPendukung = matched != null ? matched.buktiPendukung() : null;
         String keteranganBuktiPendukung = matched != null ? matched.keteranganBuktiPendukung() : null;
+        String keterangan = matched != null ? matched.keterangan() : null;
         
         Double capaian = matched != null ? matched.hitungCapaian(t.target()) : null;
         String keteranganCapaian = matched != null ? matched.keteranganCapaian(t.target()) : null;
@@ -344,7 +381,7 @@ public class SasaranService {
         return new SasaranPemdaPenetapanResponse.TargetPenetapan(
                 t.kodeTarget(), t.satuan(), t.target(),
                 realisasiValue, capaian, keteranganCapaian, jenisRealisasi,
-                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan
         );
     }
 

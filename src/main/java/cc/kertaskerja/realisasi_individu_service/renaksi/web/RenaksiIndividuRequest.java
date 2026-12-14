@@ -70,7 +70,10 @@ public record RenaksiIndividuRequest(
         String buktiPendukung,
 
         @Schema(description = "Keterangan dari bukti pendukung", example = "Dokumen pendukung")
-        String keteranganBuktiPendukung
+        String keteranganBuktiPendukung,
+
+        @Schema(description = "Keterangan realisasi renaksi", example = "Realisasi telah diverifikasi")
+        String keterangan
 ) {
 
     /**
@@ -92,6 +95,6 @@ public record RenaksiIndividuRequest(
             String keteranganBuktiPendukung) {
         this(kodeOpd, nip, kodeRekin, kodeRenaksi, kodePelaksanaan,
                 realisasi, tahun, levelPegawai, null, bulan, satuan, jenisRealisasi,
-                buktiPendukung, keteranganBuktiPendukung);
+                buktiPendukung, keteranganBuktiPendukung, null);
     }
 }

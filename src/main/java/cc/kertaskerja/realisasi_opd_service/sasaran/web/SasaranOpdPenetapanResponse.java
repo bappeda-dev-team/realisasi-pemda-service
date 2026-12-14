@@ -56,7 +56,13 @@ public record SasaranOpdPenetapanResponse(
             String faktorPenghambat,
 
             @JsonProperty("bukti_pendukung")
-            String buktiPendukung
+            String buktiPendukung,
+
+            @JsonProperty("keterangan_bukti_pendukung")
+            String keteranganBuktiPendukung,
+
+            @JsonProperty("keterangan")
+            String keterangan
     ) {
     }
 }

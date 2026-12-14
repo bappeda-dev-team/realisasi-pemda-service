@@ -49,6 +49,9 @@ public record TujuanOpd(
         @Column("keterangan_bukti_pendukung")
         String keteranganBuktiPendukung,
 
+        @Column("keterangan")
+        String keterangan,
+
         @CreatedBy
         @Column("created_by")
         String createdBy,
@@ -73,10 +76,11 @@ public record TujuanOpd(
             BigDecimal realisasi,
             JenisRealisasi jenisRealisasi,
             String buktiPendukung,
-            String keteranganBuktiPendukung
+            String keteranganBuktiPendukung,
+            String keterangan
     ) {
         return new TujuanOpd(null, kodeOpd, tahun, bulan, kodeTujuanOpd, kodeIndikator, kodeTarget,
-                realisasi, jenisRealisasi, "", "", buktiPendukung, keteranganBuktiPendukung,
+                realisasi, jenisRealisasi, "", "", buktiPendukung, keteranganBuktiPendukung, keterangan,
                 null, null, null, null);
     }
 
@@ -96,13 +100,19 @@ public record TujuanOpd(
 
     public TujuanOpd withFaktorPenunjang(String faktorPenunjang) {
         return new TujuanOpd(id, kodeOpd, tahun, bulan, kodeTujuanOpd, kodeIndikator, kodeTarget,
-                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan,
                 createdBy, createdDate, lastModifiedDate, lastModifiedBy);
     }
 
     public TujuanOpd withFaktorPenghambat(String faktorPenghambat) {
         return new TujuanOpd(id, kodeOpd, tahun, bulan, kodeTujuanOpd, kodeIndikator, kodeTarget,
-                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan,
+                createdBy, createdDate, lastModifiedDate, lastModifiedBy);
+    }
+
+    public TujuanOpd withKeterangan(String keterangan) {
+        return new TujuanOpd(id, kodeOpd, tahun, bulan, kodeTujuanOpd, kodeIndikator, kodeTarget,
+                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan,
                 createdBy, createdDate, lastModifiedDate, lastModifiedBy);
     }
 }

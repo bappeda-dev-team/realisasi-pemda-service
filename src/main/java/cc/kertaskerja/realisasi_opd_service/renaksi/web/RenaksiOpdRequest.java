@@ -44,6 +44,9 @@ public record RenaksiOpdRequest(
         String faktorPenunjang,
 
         @Schema(description = "Faktor penghambat", example = "Perubahan prioritas")
-        String faktorPenghambat
+        String faktorPenghambat,
+
+        @Schema(description = "Keterangan realisasi renaksi OPD", example = "Realisasi telah diverifikasi")
+        String keterangan
 ) {
 }

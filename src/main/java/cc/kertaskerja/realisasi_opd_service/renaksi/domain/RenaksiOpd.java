@@ -37,6 +37,9 @@ public record RenaksiOpd(
         @Column("faktor_penghambat")
         String faktorPenghambat,
 
+        @Column("keterangan")
+        String keterangan,
+
         @CreatedBy
         @Column("created_by")
         String createdBy,
@@ -61,8 +64,23 @@ public record RenaksiOpd(
             String faktorPenunjang,
             String faktorPenghambat
     ) {
+        return of(kodeOpd, tahun, bulan, kodeRencanaAksiOpd, realisasi, jenisRealisasi,
+                faktorPenunjang, faktorPenghambat, null);
+    }
+
+    public static RenaksiOpd of(
+            String kodeOpd,
+            String tahun,
+            String bulan,
+            String kodeRencanaAksiOpd,
+            BigDecimal realisasi,
+            JenisRealisasi jenisRealisasi,
+            String faktorPenunjang,
+            String faktorPenghambat,
+            String keterangan
+    ) {
         return new RenaksiOpd(null, kodeOpd, tahun, bulan, kodeRencanaAksiOpd, realisasi,
-                jenisRealisasi, faktorPenunjang, faktorPenghambat, null, null, null, null);
+                jenisRealisasi, faktorPenunjang, faktorPenghambat, keterangan, null, null, null, null);
     }
 
     public record CapaianResult(Double capaian, String keteranganCapaian) {}
@@ -81,11 +99,11 @@ public record RenaksiOpd(
 
     public RenaksiOpd withFaktorPenunjang(String faktorPenunjang) {
         return new RenaksiOpd(id, kodeOpd, tahun, bulan, kodeRencanaAksiOpd, realisasi,
-                jenisRealisasi, faktorPenunjang, faktorPenghambat, createdBy, createdDate, lastModifiedDate, lastModifiedBy);
+                jenisRealisasi, faktorPenunjang, faktorPenghambat, keterangan, createdBy, createdDate, lastModifiedDate, lastModifiedBy);
     }
 
     public RenaksiOpd withFaktorPenghambat(String faktorPenghambat) {
         return new RenaksiOpd(id, kodeOpd, tahun, bulan, kodeRencanaAksiOpd, realisasi,
-                jenisRealisasi, faktorPenunjang, faktorPenghambat, createdBy, createdDate, lastModifiedDate, lastModifiedBy);
+                jenisRealisasi, faktorPenunjang, faktorPenghambat, keterangan, createdBy, createdDate, lastModifiedDate, lastModifiedBy);
     }
 }

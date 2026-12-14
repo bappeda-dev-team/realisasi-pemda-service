@@ -61,6 +61,19 @@ public record RekinRequest(
         String buktiPendukung,
 
         @Schema(description = "Keterangan dari bukti pendukung", example = "Dokumen pendukung")
-        String keteranganBuktiPendukung
+        String keteranganBuktiPendukung,
+
+        @Schema(description = "Keterangan realisasi rekin", example = "Realisasi telah diverifikasi")
+        String keterangan
 ) {
+    public RekinRequest(
+            String kodeOpd, String nip, String kodePkRekin, String kodeSasaranOpd,
+            String kodeIndikatorPKrekin, String kodeTargetPKrekin, BigDecimal realisasi,
+            JenisRealisasi jenisRealisasi, String tahun, String levelPegawai, String bulan,
+            String buktiPendukung, String keteranganBuktiPendukung
+    ) {
+        this(kodeOpd, nip, kodePkRekin, kodeSasaranOpd, kodeIndikatorPKrekin, kodeTargetPKrekin,
+                realisasi, jenisRealisasi, tahun, levelPegawai, bulan, buktiPendukung,
+                keteranganBuktiPendukung, null);
+    }
 }

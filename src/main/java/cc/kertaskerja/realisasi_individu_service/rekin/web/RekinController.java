@@ -167,6 +167,21 @@ public class RekinController {
         return rekinService.updateFaktorPenghambat(request);
     }
 
+    @PostMapping("/keterangan")
+    @Operation(summary = "Perbarui keterangan rekin individu", description = "Memperbarui hanya field keterangan pada realisasi rekin individu berdasarkan composite key.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = RekinIndividu.class))),
+            @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Data tidak ditemukan", content = @Content)
+    })
+    public Mono<RekinIndividu> updateKeterangan(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Payload keterangan rekin individu", required = true,
+                    content = @Content(schema = @Schema(implementation = KeteranganRekinRequest.class)))
+            @RequestBody @Valid KeteranganRekinRequest request) {
+        return rekinService.updateKeterangan(request);
+    }
+
     @PostMapping(value = "/upload/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(summary = "Upload file bukti pendukung", description = "Mengunggah file dan mengembalikan string URL.")
     public Mono<java.util.Map<String, String>> uploadFile(

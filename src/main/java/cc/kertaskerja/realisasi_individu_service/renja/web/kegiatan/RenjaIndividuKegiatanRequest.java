@@ -54,5 +54,16 @@ public record RenjaIndividuKegiatanRequest(
         String buktiPendukung,
 
         @Schema(description = "Keterangan dari bukti pendukung", example = "Dokumen pendukung")
-        String keteranganBuktiPendukung
-) {}
+        String keteranganBuktiPendukung,
+
+        @Schema(description = "Keterangan realisasi renja", example = "Realisasi telah diverifikasi")
+        String keterangan
+) {
+    public RenjaIndividuKegiatanRequest(String kodeOpd, String tahun, String levelPegawai, String bulan, String nip,
+                                        String kodeKegiatan, String kodeIndikator, String kodeTarget, String kodePagu,
+                                        Double realisasi, JenisRealisasi jenisRealisasi, String buktiPendukung,
+                                        String keteranganBuktiPendukung) {
+        this(kodeOpd, tahun, levelPegawai, bulan, nip, kodeKegiatan, kodeIndikator, kodeTarget, kodePagu,
+                realisasi, jenisRealisasi, buktiPendukung, keteranganBuktiPendukung, null);
+    }
+}

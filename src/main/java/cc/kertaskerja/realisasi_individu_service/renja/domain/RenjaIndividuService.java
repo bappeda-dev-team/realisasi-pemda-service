@@ -1,7 +1,6 @@
 package cc.kertaskerja.realisasi_individu_service.renja.domain;
 
 import cc.kertaskerja.realisasi.domain.JenisLaporan;
-import cc.kertaskerja.realisasi.domain.JenisRealisasi;
 import cc.kertaskerja.realisasi_individu_service.renja.domain.kegiatan.RenjaKegiatanIndividu;
 import cc.kertaskerja.realisasi_individu_service.renja.domain.kegiatan.RenjaKegiatanIndividuRepository;
 import cc.kertaskerja.realisasi_individu_service.renja.domain.program.RenjaProgramIndividu;
@@ -20,6 +19,9 @@ import cc.kertaskerja.realisasi_individu_service.renja.web.program.RenjaIndividu
 import cc.kertaskerja.realisasi_individu_service.renja.web.program.RenjaIndividuProgramResponse;
 import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.FaktorPenghambatTargetRenjaSubKegiatanRequest;
 import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.FaktorPenunjangTargetRenjaSubKegiatanRequest;
+import cc.kertaskerja.realisasi_individu_service.renja.web.program.KeteranganTargetRenjaProgramRequest;
+import cc.kertaskerja.realisasi_individu_service.renja.web.kegiatan.KeteranganTargetRenjaKegiatanRequest;
+import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.KeteranganTargetRenjaSubKegiatanRequest;
 import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.LaporanRealisasiRenjaSubKegiatanIndividuResponse;
 import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.RenjaIndividuSubKegiatanRequest;
 import cc.kertaskerja.realisasi_individu_service.renja.web.subkegiatan.RenjaIndividuSubKegiatanResponse;
@@ -74,6 +76,7 @@ public class RenjaIndividuService {
             String faktorPenghambat,
             String buktiPendukung,
             String keteranganBuktiPendukung,
+            String keterangan,
             String jenisRealisasi
     ) {}
 
@@ -98,12 +101,12 @@ public class RenjaIndividuService {
     public Mono<RenjaIndividuProgramResponse> submitProgram(RenjaIndividuProgramRequest req) {
         return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai())
                 .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai(), List.of()))
-                .flatMap(penetapanData -> upsertProgram(req)
+                .flatMap(penetapanData -> upsertProgram(req, req.kodeProgram())
                         .map(saved -> enrichProgramWithPenetapan(saved, penetapanData)))
                 .onErrorResume(e -> {
                     log.warn("Gagal menghubungi penetapan untuk nip={}, kodeOpd={}, tahun={}: {}",
                             req.nip(), req.kodeOpd(), req.tahun(), e.getMessage());
-                    return upsertProgram(req).flatMap(this::enrichProgramResponse);
+                    return upsertProgram(req, req.kodeProgram()).flatMap(this::enrichProgramResponse);
                 })
                 .flatMap(res -> syncToProgramOpd(res, req));
     }
@@ -112,12 +115,12 @@ public class RenjaIndividuService {
     public Mono<RenjaIndividuKegiatanResponse> submitKegiatan(RenjaIndividuKegiatanRequest req) {
         return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai())
                 .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai(), List.of()))
-                .flatMap(penetapanData -> upsertKegiatan(req)
+                .flatMap(penetapanData -> upsertKegiatan(req, req.kodeKegiatan())
                         .map(saved -> enrichKegiatanWithPenetapan(saved, penetapanData)))
                 .onErrorResume(e -> {
                     log.warn("Gagal menghubungi penetapan untuk nip={}, kodeOpd={}, tahun={}: {}",
                             req.nip(), req.kodeOpd(), req.tahun(), e.getMessage());
-                    return upsertKegiatan(req).flatMap(this::enrichKegiatanResponse);
+                    return upsertKegiatan(req, req.kodeKegiatan()).flatMap(this::enrichKegiatanResponse);
                 })
                 .flatMap(res -> syncToKegiatanOpd(res, req));
     }
@@ -126,12 +129,12 @@ public class RenjaIndividuService {
     public Mono<RenjaIndividuSubKegiatanResponse> submitSubKegiatan(RenjaIndividuSubKegiatanRequest req) {
         return penetapanClient.fetchRenjaIndividu(req.nip(), req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai())
                 .defaultIfEmpty(new PenetapanRenjaIndividu.RenjaIndividuData(req.nip(), null, req.kodeOpd(), Integer.parseInt(req.tahun()), req.levelPegawai(), List.of()))
-                .flatMap(penetapanData -> upsertSubKegiatan(req)
+                .flatMap(penetapanData -> upsertSubKegiatan(req, req.kodeSubKegiatan())
                         .map(saved -> enrichSubKegiatanWithPenetapan(saved, penetapanData)))
                 .onErrorResume(e -> {
                     log.warn("Gagal menghubungi penetapan untuk nip={}, kodeOpd={}, tahun={}: {}",
                             req.nip(), req.kodeOpd(), req.tahun(), e.getMessage());
-                    return upsertSubKegiatan(req).flatMap(this::enrichSubKegiatanResponse);
+                    return upsertSubKegiatan(req, req.kodeSubKegiatan()).flatMap(this::enrichSubKegiatanResponse);
                 })
                 .flatMap(res -> syncToSubKegiatanOpd(res, req));
     }
@@ -144,7 +147,7 @@ public class RenjaIndividuService {
                 req.kodeOpd(),
                 req.tahun(),
                 req.bulan(),
-                req.kodeProgram(),
+                response.kodeProgram(),
                 req.kodeIndikator(),
                 req.kodeTarget(),
                 req.kodePagu(),
@@ -213,53 +216,145 @@ public class RenjaIndividuService {
     }
 
     public Mono<RenjaProgramIndividu> updateFaktorPenunjangProgram(FaktorPenunjangTargetRenjaProgramRequest req) {
-        return programRepo.findByKodeOpdAndKodeProgramAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
-                .switchIfEmpty(Mono.error(
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Target program individu tidak ditemukan")))
-                .flatMap(existing -> programRepo.save(existing.withFaktorPenunjang(req.faktorPenunjang())));
+        return updateFaktorPenunjangProgramByCode(req, req.kodeProgram());
     }
 
     public Mono<RenjaProgramIndividu> updateFaktorPenghambatProgram(FaktorPenghambatTargetRenjaProgramRequest req) {
-        return programRepo.findByKodeOpdAndKodeProgramAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
-                .switchIfEmpty(Mono.error(
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Target program individu tidak ditemukan")))
-                .flatMap(existing -> programRepo.save(existing.withFaktorPenghambat(req.faktorPenghambat())));
+        return updateFaktorPenghambatProgramByCode(req, req.kodeProgram());
+    }
+
+    private Mono<RenjaProgramIndividu> updateFaktorPenunjangProgramByCode(
+            FaktorPenunjangTargetRenjaProgramRequest req, String kodeProgram) {
+        return programRepo.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                        kodeProgram, req.kodeIndikator(), req.kodeTarget(), req.kodePagu())
+                .collectList()
+                .flatMap(matches -> {
+                    if (matches.isEmpty()) {
+                        return Mono.error(new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "Target program individu tidak ditemukan"));
+                    }
+                    if (matches.size() > 1) {
+                        return Mono.error(new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Ditemukan lebih dari satu target program individu dengan identitas yang sama"));
+                    }
+                    return programRepo.save(matches.get(0).withFaktorPenunjang(req.faktorPenunjang()));
+                });
+    }
+
+    private Mono<RenjaProgramIndividu> updateFaktorPenghambatProgramByCode(
+            FaktorPenghambatTargetRenjaProgramRequest req, String kodeProgram) {
+        return programRepo.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                        kodeProgram, req.kodeIndikator(), req.kodeTarget(), req.kodePagu())
+                .collectList()
+                .flatMap(matches -> {
+                    if (matches.isEmpty()) {
+                        return Mono.error(new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "Target program individu tidak ditemukan"));
+                    }
+                    if (matches.size() > 1) {
+                        return Mono.error(new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Ditemukan lebih dari satu target program individu dengan identitas yang sama"));
+                    }
+                    return programRepo.save(matches.get(0).withFaktorPenghambat(req.faktorPenghambat()));
+                });
     }
 
     public Mono<RenjaKegiatanIndividu> updateFaktorPenunjangKegiatan(FaktorPenunjangTargetRenjaKegiatanRequest req) {
         return kegiatanRepo.findByKodeOpdAndKodeKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
-                .switchIfEmpty(Mono.error(
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Target kegiatan individu tidak ditemukan")))
+                        req.kodeOpd(), req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Target kegiatan individu tidak ditemukan")))
                 .flatMap(existing -> kegiatanRepo.save(existing.withFaktorPenunjang(req.faktorPenunjang())));
     }
 
     public Mono<RenjaKegiatanIndividu> updateFaktorPenghambatKegiatan(FaktorPenghambatTargetRenjaKegiatanRequest req) {
         return kegiatanRepo.findByKodeOpdAndKodeKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
-                .switchIfEmpty(Mono.error(
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Target kegiatan individu tidak ditemukan")))
+                        req.kodeOpd(), req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Target kegiatan individu tidak ditemukan")))
                 .flatMap(existing -> kegiatanRepo.save(existing.withFaktorPenghambat(req.faktorPenghambat())));
     }
 
     public Mono<RenjaSubKegiatanIndividu> updateFaktorPenunjangSubKegiatan(
             FaktorPenunjangTargetRenjaSubKegiatanRequest req) {
         return subKegiatanRepo.findByKodeOpdAndKodeSubKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
-                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Target subkegiatan individu tidak ditemukan")))
+                        req.kodeOpd(), req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Target subkegiatan individu tidak ditemukan")))
                 .flatMap(existing -> subKegiatanRepo.save(existing.withFaktorPenunjang(req.faktorPenunjang())));
     }
 
     public Mono<RenjaSubKegiatanIndividu> updateFaktorPenghambatSubKegiatan(
             FaktorPenghambatTargetRenjaSubKegiatanRequest req) {
         return subKegiatanRepo.findByKodeOpdAndKodeSubKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
-                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Target subkegiatan individu tidak ditemukan")))
+                        req.kodeOpd(), req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND, "Target subkegiatan individu tidak ditemukan")))
                 .flatMap(existing -> subKegiatanRepo.save(existing.withFaktorPenghambat(req.faktorPenghambat())));
+    }
+
+    public Mono<RenjaProgramIndividu> updateKeteranganProgram(KeteranganTargetRenjaProgramRequest req) {
+        return updateKeteranganProgramByCode(req, req.kodeProgram());
+    }
+
+    private Mono<RenjaProgramIndividu> updateKeteranganProgramByCode(
+            KeteranganTargetRenjaProgramRequest req, String kodeProgram) {
+        return programRepo.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                        kodeProgram, req.kodeIndikator(), req.kodeTarget(), req.kodePagu())
+                .collectList()
+                .flatMap(matches -> {
+                    if (matches.size() > 1) {
+                        return Mono.error(new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Ditemukan lebih dari satu target program individu dengan identitas yang sama"));
+                    }
+                    if (matches.size() == 1) {
+                        return programRepo.save(matches.get(0).withKeterangan(req.keterangan()));
+                    }
+                    return programRepo.save(new RenjaProgramIndividu(
+                            null,
+                            req.kodeOpd(),
+                            req.nip(),
+                            req.tahun(),
+                            req.levelPegawai(),
+                            req.bulan(),
+                            kodeProgram,
+                            req.kodeIndikator(),
+                            req.kodeTarget(),
+                            req.kodePagu(),
+                            null,
+                            null,
+                            "",
+                            "",
+                            null,
+                            null,
+                            req.keterangan(),
+                            null,
+                            null,
+                            null,
+                            null));
+                });
+    }
+
+    public Mono<RenjaKegiatanIndividu> updateKeteranganKegiatan(KeteranganTargetRenjaKegiatanRequest req) {
+        return kegiatanRepo.findByKodeOpdAndKodeKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
+                        req.kodeOpd(), req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                .flatMap(existing -> kegiatanRepo.save(existing.withKeterangan(req.keterangan())))
+                .switchIfEmpty(kegiatanRepo.save(new RenjaKegiatanIndividu(
+                        null, req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                        req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.kodePagu(),
+                        null, null, "", "", null, null, req.keterangan(), null, null, null, null)));
+    }
+
+    public Mono<RenjaSubKegiatanIndividu> updateKeteranganSubKegiatan(KeteranganTargetRenjaSubKegiatanRequest req) {
+        return subKegiatanRepo.findByKodeOpdAndKodeSubKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
+                        req.kodeOpd(), req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                .flatMap(existing -> subKegiatanRepo.save(existing.withKeterangan(req.keterangan())))
+                .switchIfEmpty(subKegiatanRepo.save(new RenjaSubKegiatanIndividu(
+                        null, req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                        req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.kodePagu(),
+                        null, null, null, "", "", null, null, req.keterangan(), null, null, null, null)));
     }
 
     public Flux<RenjaIndividuProgramResponse> getProgramByKodeOpdAndNipAndTahunAndBulan(
@@ -672,79 +767,93 @@ public class RenjaIndividuService {
                 });
     }
 
-    private Mono<RenjaProgramIndividu> upsertProgram(RenjaIndividuProgramRequest req) {
+    private Mono<RenjaProgramIndividu> upsertProgram(RenjaIndividuProgramRequest req, String kodeProgram) {
         String kodePagu = req.kodePagu() != null ? req.kodePagu() : "";
         String jenisRealisasi = req.jenisRealisasi() != null ? req.jenisRealisasi().name() : null;
-        return programRepo.findByKodeOpdAndKodeProgramAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
-                .flatMap(existing -> programRepo.save(new RenjaProgramIndividu(
-                        existing.id(), existing.kodeOpd(), existing.nip(),
-                        existing.tahun(),
-                        existing.levelPegawai(),
-                        existing.bulan(),
-                        existing.kodeProgram(),
-                        existing.kodeIndikator(),
-                        existing.kodeTarget(), existing.kodePagu(),
-                         req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
-                        existing.faktorPenunjang(), existing.faktorPenghambat(),
-                        req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
-                        req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
-                        existing.createdDate(), null, existing.createdBy(), null)))
-                .switchIfEmpty(Mono.defer(() -> programRepo.save(new RenjaProgramIndividu(
-                        null, req.kodeOpd(), req.nip(),
-                        req.tahun(), 
-                        req.levelPegawai(),
-                        req.bulan(),
-                        req.kodeProgram(),
-                        req.kodeIndikator(),
-                        req.kodeTarget(), kodePagu,
-                         req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
-                        "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(),
-                        null, null, null, null))));
+        return programRepo.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+                        req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                        kodeProgram, req.kodeIndikator(), req.kodeTarget(), kodePagu)
+                .collectList()
+                .flatMap(matches -> {
+                    if (matches.size() > 1) {
+                        return Mono.error(new ResponseStatusException(
+                                HttpStatus.CONFLICT,
+                                "Ditemukan lebih dari satu target program individu dengan identitas yang sama"));
+                    }
+                    if (matches.size() == 1) {
+                        var existing = matches.get(0);
+                        return programRepo.save(new RenjaProgramIndividu(
+                                existing.id(), req.kodeOpd(), req.nip(),
+                                req.tahun(),
+                                req.levelPegawai(),
+                                req.bulan(),
+                                kodeProgram,
+                                req.kodeIndikator(),
+                                req.kodeTarget(), kodePagu,
+                                req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
+                                existing.faktorPenunjang(), existing.faktorPenghambat(),
+                                req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
+                                req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                                req.keterangan() != null ? req.keterangan() : existing.keterangan(),
+                                existing.createdDate(), null, existing.createdBy(), null));
+                    }
+                    return programRepo.save(new RenjaProgramIndividu(
+                            null, req.kodeOpd(), req.nip(),
+                            req.tahun(),
+                            req.levelPegawai(),
+                            req.bulan(),
+                            kodeProgram,
+                            req.kodeIndikator(),
+                            req.kodeTarget(), kodePagu,
+                            req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
+                            "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(), req.keterangan(),
+                            null, null, null, null));
+                });
     }
 
-    private Mono<RenjaKegiatanIndividu> upsertKegiatan(RenjaIndividuKegiatanRequest req) {
+    private Mono<RenjaKegiatanIndividu> upsertKegiatan(RenjaIndividuKegiatanRequest req, String kodeKegiatan) {
         String kodePagu = req.kodePagu() != null ? req.kodePagu() : "";
         String jenisRealisasi = req.jenisRealisasi() != null ? req.jenisRealisasi().name() : null;
         return kegiatanRepo.findByKodeOpdAndKodeKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                req.kodeOpd(), kodeKegiatan, req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
                 .flatMap(existing -> kegiatanRepo.save(new RenjaKegiatanIndividu(
                         existing.id(), existing.kodeOpd(), existing.nip(),
                         existing.tahun(), 
                         existing.levelPegawai(), 
                         existing.bulan(),
-                        existing.kodeKegiatan(),
+                        kodeKegiatan,
                         existing.kodeIndikator(),
                         existing.kodeTarget(), existing.kodePagu(),
                          req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
                         existing.faktorPenunjang(), existing.faktorPenghambat(),
                         req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
                         req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                        req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                         existing.createdDate(), null, existing.createdBy(), null)))
                 .switchIfEmpty(Mono.defer(() -> kegiatanRepo.save(new RenjaKegiatanIndividu(
                         null, req.kodeOpd(), req.nip(),
                         req.tahun(), 
                         req.levelPegawai(), 
                         req.bulan(),
-                        req.kodeKegiatan(),
+                        kodeKegiatan,
                         req.kodeIndikator(),
                         req.kodeTarget(), kodePagu,
                          req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null, jenisRealisasi,
-                        "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(),
+                        "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(), req.keterangan(),
                         null, null, null, null))));
     }
 
-    private Mono<RenjaSubKegiatanIndividu> upsertSubKegiatan(RenjaIndividuSubKegiatanRequest req) {
+    private Mono<RenjaSubKegiatanIndividu> upsertSubKegiatan(RenjaIndividuSubKegiatanRequest req, String kodeSubKegiatan) {
         String kodePagu = req.kodePagu() != null ? req.kodePagu() : "";
         String jenisRealisasi = req.jenisRealisasi() != null ? req.jenisRealisasi().name() : null;
         return subKegiatanRepo.findByKodeOpdAndKodeSubKegiatanAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                req.kodeOpd(), req.kodeSubKegiatan(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                req.kodeOpd(), kodeSubKegiatan, req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
                 .flatMap(existing -> subKegiatanRepo.save(new RenjaSubKegiatanIndividu(
                         existing.id(), existing.kodeOpd(), existing.nip(),
                         existing.tahun(),
                         existing.levelPegawai(), 
                         existing.bulan(),
-                        existing.kodeSubKegiatan(),
+                        kodeSubKegiatan,
                         existing.kodeIndikator(),
                         existing.kodeTarget(), existing.kodePagu(),
                          req.realisasiTarget() != null ? BigDecimal.valueOf(req.realisasiTarget()) : null,
@@ -753,19 +862,20 @@ public class RenjaIndividuService {
                         existing.faktorPenunjang(), existing.faktorPenghambat(),
                         req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
                         req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                        req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                         existing.createdDate(), null, existing.createdBy(), null)))
                 .switchIfEmpty(Mono.defer(() -> subKegiatanRepo.save(new RenjaSubKegiatanIndividu(
                         null, req.kodeOpd(), req.nip(),
                         req.tahun(),
                         req.levelPegawai(),
                         req.bulan(),
-                        req.kodeSubKegiatan(),
+                        kodeSubKegiatan,
                         req.kodeIndikator(),
                         req.kodeTarget(), kodePagu,
                          req.realisasiTarget() != null ? BigDecimal.valueOf(req.realisasiTarget()) : null,
                          req.realisasiPagu() != null ? BigDecimal.valueOf(req.realisasiPagu()) : null,
                         jenisRealisasi,
-                        "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(),
+                        "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(), req.keterangan(),
                         null, null, null, null))));
     }
 
@@ -791,7 +901,7 @@ public class RenjaIndividuService {
                                 realisasi,
                                 saved.jenisRealisasi(),
                                 capaianResult.capaian(), capaianResult.keteranganCapaian(),
-                                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(),
+                                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(), saved.keterangan(),
                                 saved.createdBy(), saved.lastModifiedBy()
                         );
                     }
@@ -815,7 +925,7 @@ public class RenjaIndividuService {
                 saved.realisasi() != null ? saved.realisasi().doubleValue() : null,
                 saved.jenisRealisasi(),
                 null, null,
-                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(),
+                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(), saved.keterangan(),
                 saved.createdBy(), saved.lastModifiedBy());
     }
 
@@ -841,7 +951,7 @@ public class RenjaIndividuService {
                                 realisasi,
                                 saved.jenisRealisasi(),
                                 capaianResult.capaian(), capaianResult.keteranganCapaian(),
-                                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(),
+                                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(), saved.keterangan(),
                                 saved.createdBy(), saved.lastModifiedBy()
                         );
                     }
@@ -865,7 +975,7 @@ public class RenjaIndividuService {
                 saved.realisasi() != null ? saved.realisasi().doubleValue() : null,
                 saved.jenisRealisasi(),
                 null, null,
-                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(),
+                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(), saved.keterangan(),
                 saved.createdBy(), saved.lastModifiedBy());
     }
 
@@ -896,7 +1006,7 @@ public class RenjaIndividuService {
                                 saved.jenisRealisasi(),
                                 capaianTargetResult.capaian(), capaianTargetResult.keteranganCapaian(),
                                 capaianPaguResult.capaian(), capaianPaguResult.keteranganCapaian(),
-                                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(),
+                                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(), saved.keterangan(),
                                 saved.createdBy(), saved.lastModifiedBy()
                         );
                     }
@@ -922,7 +1032,7 @@ public class RenjaIndividuService {
                 saved.jenisRealisasi(),
                 null, null,
                 null, null,
-                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(),
+                saved.faktorPenunjang(), saved.faktorPenghambat(), saved.buktiPendukung(), saved.keterangan(),
                 saved.createdBy(), saved.lastModifiedBy());
     }
 
@@ -1061,7 +1171,7 @@ public class RenjaIndividuService {
                                 t.realisasi() != null ? t.realisasi().doubleValue() : null,
                                 null,
                                 t.faktorPenunjang(), t.faktorPenghambat(), t.buktiPendukung(),
-                                t.keteranganBuktiPendukung(), t.jenisRealisasi()));
+                                t.keteranganBuktiPendukung(), t.keterangan(), t.jenisRealisasi()));
 
         Mono<Map<String, RealisasiData>> kegiatanRealisasiMap = kegiatanRepo.findAllByKodeOpdAndNipAndTahunAndBulan(kodeOpd, nip, tahunStr, bulan)
                 .collectMap(RenjaKegiatanIndividu::kodeTarget,
@@ -1069,7 +1179,7 @@ public class RenjaIndividuService {
                                 t.realisasi() != null ? t.realisasi().doubleValue() : null,
                                 null,
                                 t.faktorPenunjang(), t.faktorPenghambat(), t.buktiPendukung(),
-                                t.keteranganBuktiPendukung(), t.jenisRealisasi()));
+                                t.keteranganBuktiPendukung(), t.keterangan(), t.jenisRealisasi()));
 
         Mono<Map<String, RealisasiData>> subKegiatanRealisasiMap = subKegiatanRepo.findAllByKodeOpdAndNipAndTahunAndBulan(kodeOpd, nip, tahunStr, bulan)
                 .collectMap(RenjaSubKegiatanIndividu::kodeTarget,
@@ -1077,7 +1187,7 @@ public class RenjaIndividuService {
                                 t.realisasiTarget() != null ? t.realisasiTarget().doubleValue() : null,
                                 t.realisasiPagu() != null ? t.realisasiPagu().doubleValue() : null,
                                 t.faktorPenunjang(), t.faktorPenghambat(), t.buktiPendukung(),
-                                t.keteranganBuktiPendukung(), t.jenisRealisasi()));
+                                t.keteranganBuktiPendukung(), t.keterangan(), t.jenisRealisasi()));
 
         return Mono.zip(programRealisasiMap, kegiatanRealisasiMap, subKegiatanRealisasiMap)
                 .map(tuple -> {
@@ -1185,6 +1295,7 @@ public class RenjaIndividuService {
                 data != null ? data.faktorPenghambat() : null,
                 data != null ? data.buktiPendukung() : null,
                 data != null ? data.keteranganBuktiPendukung() : null,
+                data != null ? data.keterangan() : null,
                 data != null && data.jenisRealisasi() != null ? data.jenisRealisasi() : "NAIK"
         );
     }

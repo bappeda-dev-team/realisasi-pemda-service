@@ -44,7 +44,7 @@ class RenjaOpdControllerWebFluxTests {
                                 List.of(new RenjaOpdPenetapanResponse.TargetPenetapan(
                                         1L, "TGT-TRG-PENETAPAN-001", 2026, null,
                                         100.0, null, "%", null, null,
-                                        null, null, null
+                                        null, null, null, null, null
                                 ))
                         )),
                         null
@@ -86,7 +86,7 @@ class RenjaOpdControllerWebFluxTests {
                                 List.of(new RenjaOpdPenetapanResponse.TargetPenetapan(
                                         1L, "TGT-TRG-PENETAPAN-001", 2026, 1,
                                         100.0, 70.0, "%", 70.0, "",
-                                        null, null, null
+                                        null, null, "dokumen pendukung", "catatan renja opd", null
                                 ))
                         )),
                         null
@@ -108,7 +108,9 @@ class RenjaOpdControllerWebFluxTests {
                 .jsonPath("$.bulan").isEqualTo(1)
                 .jsonPath("$.programs[0].indikators[0].targets[0].realisasi").isEqualTo(70.0)
                 .jsonPath("$.programs[0].indikators[0].targets[0].capaian").isEqualTo(70.0)
-                .jsonPath("$.programs[0].indikators[0].targets[0].keterangan_capaian").isEqualTo("");
+                .jsonPath("$.programs[0].indikators[0].targets[0].keterangan_capaian").isEqualTo("")
+                .jsonPath("$.programs[0].indikators[0].targets[0].keterangan_bukti_pendukung").isEqualTo("catatan renja opd")
+                .jsonPath("$.programs[0].indikators[0].targets[0].keterangan").isEqualTo(null);
     }
 
     @Test

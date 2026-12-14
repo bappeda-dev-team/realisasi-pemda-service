@@ -64,8 +64,25 @@ public record RekinResponse(
         String keteranganCapaian,
 
         @JsonProperty("keterangan_bukti_pendukung")
-        String keteranganBuktiPendukung
+        String keteranganBuktiPendukung,
+
+        @JsonProperty("keterangan")
+        String keterangan
 ) {
+    public RekinResponse(
+            Long id, String kodeOpd, String nip, String tahun, String levelPegawai, String bulan,
+            String kodePkRekin, String kodeIndikatorPkRekin, String kodeTargetPkRekin, String kodeSasaranOpd,
+            BigDecimal realisasi, JenisRealisasi jenisRealisasi, String faktorPenunjang, String faktorPenghambat,
+            String buktiPendukung, String createdBy, String lastModifiedBy, Instant createdDate,
+            Instant lastModifiedDate, Double target, Double capaian, String keteranganCapaian,
+            String keteranganBuktiPendukung
+    ) {
+        this(id, kodeOpd, nip, tahun, levelPegawai, bulan, kodePkRekin, kodeIndikatorPkRekin,
+                kodeTargetPkRekin, kodeSasaranOpd, realisasi, jenisRealisasi, faktorPenunjang,
+                faktorPenghambat, buktiPendukung, createdBy, lastModifiedBy, createdDate,
+                lastModifiedDate, target, capaian, keteranganCapaian, keteranganBuktiPendukung, null);
+    }
+
     public static RekinResponse from(RekinIndividu entity, Double target, Double capaian, String keteranganCapaian) {
         return new RekinResponse(
                 entity.id(), entity.kodeOpd(), entity.nip(), entity.tahun(), entity.levelPegawai(), entity.bulan(),
@@ -75,7 +92,7 @@ public record RekinResponse(
                 entity.faktorPenunjang(), entity.faktorPenghambat(), entity.buktiPendukung(),
                 entity.createdBy(), entity.lastModifiedBy(),
                 entity.createdDate(), entity.lastModifiedDate(),
-                target, capaian, keteranganCapaian, entity.keteranganBuktiPendukung()
+                target, capaian, keteranganCapaian, entity.keteranganBuktiPendukung(), entity.keterangan()
         );
     }
 }

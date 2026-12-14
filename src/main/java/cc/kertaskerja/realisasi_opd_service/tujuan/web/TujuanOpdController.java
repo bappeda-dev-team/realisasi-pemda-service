@@ -5,6 +5,7 @@ import cc.kertaskerja.realisasi_opd_service.tujuan.domain.TujuanOpd;
 import cc.kertaskerja.realisasi_opd_service.tujuan.domain.TujuanOpdService;
 import cc.kertaskerja.realisasi_opd_service.tujuan.web.faktor_penghambat.FaktorPenghambatTujuanOpdRequest;
 import cc.kertaskerja.realisasi_opd_service.tujuan.web.faktor_penunjang.FaktorPenunjangTujuanOpdRequest;
+import cc.kertaskerja.realisasi_opd_service.tujuan.web.KeteranganTujuanOpdRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -126,6 +127,21 @@ public class TujuanOpdController {
                     content = @Content(schema = @Schema(implementation = FaktorPenghambatTujuanOpdRequest.class)))
             @RequestBody @Valid FaktorPenghambatTujuanOpdRequest req) {
         return tujuanOpdService.updateFaktorPenghambat(req);
+    }
+
+    @PostMapping("/keterangan")
+    @Operation(summary = "Perbarui keterangan tujuan OPD", description = "Memperbarui hanya field keterangan pada record tujuan OPD yang cocok dengan composite key (kodeOpd, kodeTujuanOpd, kodeIndikator, kodeTarget, tahun, bulan).")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = TujuanOpd.class))),
+            @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Data tidak ditemukan", content = @Content)
+    })
+    public Mono<TujuanOpd> updateKeterangan(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Payload keterangan tujuan OPD", required = true,
+                    content = @Content(schema = @Schema(implementation = KeteranganTujuanOpdRequest.class)))
+            @RequestBody @Valid KeteranganTujuanOpdRequest req) {
+        return tujuanOpdService.updateKeterangan(req);
     }
 
     @PostMapping("/create/batch")

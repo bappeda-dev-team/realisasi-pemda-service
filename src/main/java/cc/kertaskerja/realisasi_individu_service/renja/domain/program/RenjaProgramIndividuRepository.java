@@ -7,6 +7,9 @@ import reactor.core.publisher.Mono;
 public interface RenjaProgramIndividuRepository extends ReactiveCrudRepository<RenjaProgramIndividu, Long> {
     Mono<RenjaProgramIndividu> findByKodeOpdAndKodeProgramAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
             String kodeOpd, String kodeProgram, String kodeIndikator, String kodeTarget, String tahun, String bulan);
+    Flux<RenjaProgramIndividu> findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+            String kodeOpd, String nip, String tahun, String levelPegawai, String bulan,
+            String kodeProgram, String kodeIndikator, String kodeTarget, String kodePagu);
     Flux<RenjaProgramIndividu> findAllByTahunAndBulan(String tahun, String bulan);
     Flux<RenjaProgramIndividu> findAllByKodeOpdAndTahun(String kodeOpd, String tahun);
     Flux<RenjaProgramIndividu> findAllByKodeOpdAndNipAndTahun(String kodeOpd, String nip, String tahun);

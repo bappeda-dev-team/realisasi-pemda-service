@@ -9,6 +9,7 @@ import cc.kertaskerja.realisasi_opd_service.tujuan.web.TujuanOpdRequest;
 import cc.kertaskerja.realisasi_opd_service.tujuan.web.TujuanOpdResponse;
 import cc.kertaskerja.realisasi_opd_service.tujuan.web.faktor_penghambat.FaktorPenghambatTujuanOpdRequest;
 import cc.kertaskerja.realisasi_opd_service.tujuan.web.faktor_penunjang.FaktorPenunjangTujuanOpdRequest;
+import cc.kertaskerja.realisasi_opd_service.tujuan.web.KeteranganTujuanOpdRequest;
 
 import cc.kertaskerja.realisasi.domain.JenisLaporan;
 import cc.kertaskerja.realisasi.domain.JenisRealisasi;
@@ -95,6 +96,18 @@ public class TujuanOpdService {
                 req.kodeOpd(), req.kodeTujuanOpd(), req.kodeIndikator(), req.kodeTarget(),
                 req.tahun(), req.bulan(),
                 existing -> existing.withFaktorPenghambat(req.faktorPenghambat()));
+    }
+
+    public Mono<TujuanOpd> updateKeterangan(KeteranganTujuanOpdRequest req) {
+        return tujuanOpdRepository
+                .findFirstByKodeOpdAndKodeTujuanOpdAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
+                        req.kodeOpd(), req.kodeTujuanOpd(), req.kodeIndikator(), req.kodeTarget(),
+                        req.tahun(), req.bulan())
+                .switchIfEmpty(Mono.defer(() -> tujuanOpdRepository.save(TujuanOpd.of(
+                        req.kodeOpd(), req.tahun(), req.bulan(), req.kodeTujuanOpd(),
+                        req.kodeIndikator(), req.kodeTarget(), null, null,
+                        "", "", req.keterangan()))))
+                .flatMap(existing -> tujuanOpdRepository.save(existing.withKeterangan(req.keterangan())));
     }
 
     public Flux<LaporanRealisasiTujuanOpdResponse> getLaporanRealisasi(String kodeOpd, String tahun, JenisLaporan jenisLaporan, String bulan) {
@@ -216,13 +229,14 @@ public class TujuanOpdService {
                                 existing.faktorPenunjang(), existing.faktorPenghambat(),
                                 bukti != null && !bukti.isBlank() ? bukti : existing.buktiPendukung(),
                                 req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                                req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                                 existing.createdBy(), existing.createdDate(), null, null)))
                 .switchIfEmpty(Mono.defer(() -> tujuanOpdRepository.save(
                         TujuanOpd.of(
                                 req.kodeOpd(), req.tahun(), req.bulan(),
                                 req.kodeTujuanOpd(), req.kodeIndikator(), req.kodeTarget(),
                                  req.realisasi() != null ? BigDecimal.valueOf(req.realisasi()) : null,
-                                jenisRealisasi, bukti, req.keteranganBuktiPendukung()))));
+                                jenisRealisasi, bukti, req.keteranganBuktiPendukung(), req.keterangan()))));
     }
 
     private TujuanOpdResponse toResponse(TujuanOpd entity) {
@@ -235,7 +249,7 @@ public class TujuanOpdService {
                 null, null, null, null, null, null, null, null, null,
                 entity.jenisRealisasi(),
                 entity.createdBy(), entity.lastModifiedBy(), entity.buktiPendukung(),
-                entity.keteranganBuktiPendukung());
+                entity.keteranganBuktiPendukung(), entity.keterangan());
     }
 
     private Mono<TujuanOpdResponse> applyPenetapan(Mono<TujuanOpdResponse> responseMono, String kodeOpd, String tahun) {
@@ -274,7 +288,7 @@ public class TujuanOpdService {
                     penetapan.tujuanOpd(), null, null, null, null, null, null, null, null,
                     response.jenisRealisasi(),
                     response.createdBy(), response.lastModifiedBy(), response.buktiPendukung(),
-                    response.keteranganBuktiPendukung());
+                    response.keteranganBuktiPendukung(), response.keterangan());
         }
 
         var matchedTarget = matchedIndikator.get().targets().stream()
@@ -298,7 +312,7 @@ public class TujuanOpdService {
                 capaianResult.capaian(), capaianResult.keteranganCapaian(),
                 response.jenisRealisasi(),
                 response.createdBy(), response.lastModifiedBy(), response.buktiPendukung(),
-                response.keteranganBuktiPendukung()
+                response.keteranganBuktiPendukung(), response.keterangan()
         );
     }
 
@@ -400,13 +414,14 @@ public class TujuanOpdService {
         String faktorPenghambat = matched != null ? matched.faktorPenghambat() : null;
         String buktiPendukung = matched != null ? matched.buktiPendukung() : null;
         String keteranganBuktiPendukung = matched != null ? matched.keteranganBuktiPendukung() : null;
+        String keterangan = matched != null ? matched.keterangan() : null;
         JenisRealisasi jenisRealisasi = matched != null ? matched.jenisRealisasi() : null;
         var capaianResult = TujuanOpd.hitungCapaian(realisasiValue, t.target());
         return new TujuanOpdPenetapanResponse.TargetPenetapan(
                 t.kodeTarget(), t.satuan(), t.target(),
                 realisasiValue, capaianResult.capaian(), capaianResult.keteranganCapaian(),
                 jenisRealisasi,
-                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan
         );
     }
 

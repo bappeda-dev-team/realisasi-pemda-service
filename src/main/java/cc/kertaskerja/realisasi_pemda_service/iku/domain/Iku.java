@@ -21,12 +21,13 @@ public record Iku(
         JenisIku jenisIku,
         @JsonProperty("rumus_perhitungan") String rumusPerhitungan,
         @JsonProperty("sumber_data") String sumberData,
-        String bulan
+        String bulan,
+        String keterangan
     ) {
     public static Iku of(String indikatorId, String indikator, String targetId, String target, Double realisasi,
             String satuan, String capaian, String tahun, String faktorPenunjang, String faktorPenghambat,
             JenisRealisasi jenisRealisasi, JenisIku jenisIku, String rumusPerhitungan, String sumberData,
-            String bulan) {
+            String bulan, String keterangan) {
         String calculatedCapaian = capaian;
         String ketCapaian = null;
         if ((calculatedCapaian == null || calculatedCapaian.isEmpty()) && realisasi != null && target != null
@@ -55,6 +56,6 @@ public record Iku(
                 target, realisasi, satuan, calculatedCapaian, ketCapaian, tahun,
                 faktorPenunjang, faktorPenghambat,
                 jenisRealisasi, jenisIku,
-                rumusPerhitungan, sumberData, bulan);
+                rumusPerhitungan, sumberData, bulan, keterangan);
     }
 }

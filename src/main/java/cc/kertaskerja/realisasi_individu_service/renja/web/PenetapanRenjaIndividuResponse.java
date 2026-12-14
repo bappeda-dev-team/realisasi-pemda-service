@@ -59,6 +59,20 @@ public record PenetapanRenjaIndividuResponse(
             @JsonProperty("faktor_penghambat") String faktorPenghambat,
             @JsonProperty("bukti_pendukung") String buktiPendukung,
             @JsonProperty("keterangan_bukti_pendukung") String keteranganBuktiPendukung,
+            @JsonProperty("keterangan") String keterangan,
             @JsonProperty("jenis_realisasi") String jenisRealisasi
-    ) {}
+    ) {
+        public TargetPenetapanResponse(
+                Long id, String kodeTarget, Integer tahun, Double target, String satuan,
+                Double realisasiTarget, Double realisasiPagu, Double capaianTarget,
+                String keteranganCapaianTarget, Double capaianPagu, String keteranganCapaianPagu,
+                String faktorPenunjang, String faktorPenghambat, String buktiPendukung,
+                String keteranganBuktiPendukung, String jenisRealisasi
+        ) {
+            this(id, kodeTarget, tahun, target, satuan, realisasiTarget, realisasiPagu,
+                    capaianTarget, keteranganCapaianTarget, capaianPagu, keteranganCapaianPagu,
+                    faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                    null, jenisRealisasi);
+        }
+    }
 }

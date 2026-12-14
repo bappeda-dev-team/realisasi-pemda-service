@@ -7,6 +7,9 @@ import cc.kertaskerja.integration.penetapan.renaksi.PenetapanRenaksiOpd;
 import cc.kertaskerja.integration.upload.UploadClient;
 import cc.kertaskerja.realisasi.domain.JenisRealisasi;
 import cc.kertaskerja.realisasi_individu_service.renaksi.web.RenaksiIndividuRequest;
+import cc.kertaskerja.realisasi_individu_service.renaksi.web.KeteranganRenaksiRequest;
+import cc.kertaskerja.realisasi_individu_service.renaksi.web.FaktorPenunjangRenaksiRequest;
+import cc.kertaskerja.realisasi_individu_service.renaksi.web.FaktorPenghambatRenaksiRequest;
 import cc.kertaskerja.realisasi_opd_service.renaksi.domain.RenaksiOpd;
 import cc.kertaskerja.realisasi_opd_service.renaksi.domain.RenaksiOpdService;
 import org.junit.jupiter.api.Test;
@@ -58,7 +61,8 @@ class RenaksiServiceTest {
     private RenaksiIndividuRequest request() {
         return new RenaksiIndividuRequest(
                 KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
-                BigDecimal.valueOf(4), "2026", "level_1", "3", "%", JenisRealisasi.NAIK, null, null
+                BigDecimal.valueOf(4), "2026", "level_1", null, "3", "%", JenisRealisasi.NAIK, null, null,
+                "Catatan realisasi"
         );
     }
 
@@ -96,7 +100,7 @@ class RenaksiServiceTest {
                             saved.kodeRenaksi(), saved.kodePelaksanaan(), saved.realisasi(),
                             saved.tahun(), saved.bulan(), saved.levelPegawai(), saved.satuan(), saved.status(),
                             saved.jenisRealisasi(), saved.faktorPenunjang(), saved.faktorPenghambat(),
-                            saved.buktiPendukung(), saved.keteranganBuktiPendukung(),
+                            saved.buktiPendukung(), saved.keteranganBuktiPendukung(), saved.keterangan(),
                             null, null, null, null));
                 });
     }
@@ -118,7 +122,10 @@ class RenaksiServiceTest {
                         BigDecimal.valueOf(12), JenisRealisasi.NAIK, "", "")));
 
         StepVerifier.create(renaksiService.submitRealisasiTarget(request()))
-                .assertNext(response -> assertEquals(BigDecimal.valueOf(4), response.realisasi()))
+                .assertNext(response -> {
+                    assertEquals(BigDecimal.valueOf(4), response.realisasi());
+                    assertEquals("Catatan realisasi", response.keterangan());
+                })
                 .verifyComplete();
 
         verify(renaksiIndividuRepository).findAllByKodeOpdAndNipAndKodeRekinAndTahunAndLevelPegawaiAndBulan(
@@ -207,5 +214,118 @@ class RenaksiServiceTest {
 
         verify(penetapanRenaksiOpdClient, never()).fetchRenaksiOpd(anyString(), org.mockito.ArgumentMatchers.anyInt());
         verify(renaksiOpdService, never()).syncRealisasiFromRenaksiIndividu(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void updateKeterangan_ShouldUpdateExistingRealisasi() {
+        RenaksiIndividu existing = individuRealisasi(KODE_PELAKSANAAN, "3", "level_1", 4);
+        KeteranganRenaksiRequest request = new KeteranganRenaksiRequest(
+                KODE_OPD, NIP, "2026", "3", "level_1",
+                KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN, "Keterangan baru");
+
+        when(renaksiIndividuRepository
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
+                        KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
+                        "2026", "level_1", "3"))
+                .thenReturn(Mono.just(existing));
+        when(renaksiIndividuRepository.save(any(RenaksiIndividu.class)))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        StepVerifier.create(renaksiService.updateKeterangan(request))
+                .assertNext(result -> {
+                    assertEquals("Keterangan baru", result.keterangan());
+                    assertEquals(existing.realisasi(), result.realisasi());
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void updateKeterangan_ShouldCreateRealisasiWhenTargetDoesNotExist() {
+        KeteranganRenaksiRequest request = new KeteranganRenaksiRequest(
+                KODE_OPD, NIP, "2026", "3", "level_1",
+                KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN, "Keterangan baru");
+
+        when(renaksiIndividuRepository
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
+                        KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
+                        "2026", "level_1", "3"))
+                .thenReturn(Mono.empty());
+        when(renaksiIndividuRepository.save(any(RenaksiIndividu.class)))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        StepVerifier.create(renaksiService.updateKeterangan(request))
+                .assertNext(result -> {
+                    assertEquals(KODE_RENAKSI, result.kodeRenaksi());
+                    assertEquals("Keterangan baru", result.keterangan());
+                    assertEquals(null, result.realisasi());
+                    assertEquals("", result.satuan());
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void updateFaktorPenunjang_ShouldPreserveOtherFields() {
+        RenaksiIndividu existing = RenaksiIndividu.of(
+                KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
+                BigDecimal.valueOf(4), "2026", "3", "level_2", "%",
+                RenaksiStatus.UNCHECKED, JenisRealisasi.NAIK,
+                "faktor penunjang lama", "faktor penghambat lama",
+                "bukti.pdf", "keterangan bukti", "keterangan lama");
+        when(renaksiIndividuRepository
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
+                        KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
+                        "2026", "level_2", "3"))
+                .thenReturn(Mono.just(existing));
+        when(renaksiIndividuRepository.save(any(RenaksiIndividu.class)))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        FaktorPenunjangRenaksiRequest request = new FaktorPenunjangRenaksiRequest(
+                KODE_OPD, NIP, "2026", "3", "level_2", KODE_PK,
+                KODE_RENAKSI, KODE_PELAKSANAAN, "faktor penunjang baru");
+
+        StepVerifier.create(renaksiService.updateFaktorPenunjang(request))
+                .assertNext(result -> {
+                    assertEquals("faktor penunjang baru", result.faktorPenunjang());
+                    assertEquals("faktor penghambat lama", result.faktorPenghambat());
+                    assertEquals(BigDecimal.valueOf(4), result.realisasi());
+                    assertEquals("keterangan lama", result.keterangan());
+                    assertEquals("bukti.pdf", result.buktiPendukung());
+                    assertEquals("3", result.bulan());
+                    assertEquals("level_2", result.levelPegawai());
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void updateFaktorPenghambat_ShouldPreserveOtherFields() {
+        RenaksiIndividu existing = RenaksiIndividu.of(
+                KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
+                BigDecimal.valueOf(4), "2026", "3", "level_2", "%",
+                RenaksiStatus.UNCHECKED, JenisRealisasi.NAIK,
+                "faktor penunjang lama", "faktor penghambat lama",
+                "bukti.pdf", "keterangan bukti", "keterangan lama");
+        when(renaksiIndividuRepository
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
+                        KODE_OPD, NIP, KODE_PK, KODE_RENAKSI, KODE_PELAKSANAAN,
+                        "2026", "level_2", "3"))
+                .thenReturn(Mono.just(existing));
+        when(renaksiIndividuRepository.save(any(RenaksiIndividu.class)))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
+        FaktorPenghambatRenaksiRequest request = new FaktorPenghambatRenaksiRequest(
+                KODE_OPD, NIP, "2026", "3", "level_2", KODE_PK,
+                KODE_RENAKSI, KODE_PELAKSANAAN, "faktor penghambat baru");
+
+        StepVerifier.create(renaksiService.updateFaktorPenghambat(request))
+                .assertNext(result -> {
+                    assertEquals("faktor penunjang lama", result.faktorPenunjang());
+                    assertEquals("faktor penghambat baru", result.faktorPenghambat());
+                    assertEquals(BigDecimal.valueOf(4), result.realisasi());
+                    assertEquals("keterangan lama", result.keterangan());
+                    assertEquals("bukti.pdf", result.buktiPendukung());
+                    assertEquals("3", result.bulan());
+                    assertEquals("level_2", result.levelPegawai());
+                })
+                .verifyComplete();
     }
 }
