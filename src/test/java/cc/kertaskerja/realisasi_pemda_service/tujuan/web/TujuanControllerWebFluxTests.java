@@ -39,14 +39,14 @@ public class TujuanControllerWebFluxTests {
     void whenSubmitRealisasiTujuan_thenReturnsTujuan() throws Exception {
         TujuanRequest request = new TujuanRequest(
                 null, "TUJ-123", "IND-TUJ-123", "TAR-1", 80.0, "%", "2025", "01",
-                JenisRealisasi.NAIK, "test.pdf", "keterangan bukti"
+                JenisRealisasi.NAIK, "test.pdf", "keterangan bukti", "catatan tujuan"
         );
 
         TujuanResponse updated = new TujuanResponse(1L, "visi", "misi", "TUJ-123",
                 "IND-TUJ-123", "TAR-1", 80.0, "%", "2025", "01",
                 "", "", "Realisasi Tujuan TUJ-123", "Realisasi Indikator IND-TUJ-123",
                 "(realisasi/target)*100", "BPS", "Definisi Operasional", 100.0, 80.0, null,
-                JenisRealisasi.NAIK, "admin", "admin", "test.pdf", "keterangan bukti");
+                JenisRealisasi.NAIK, "admin", "admin", "test.pdf", "keterangan bukti", "catatan tujuan");
 
         when(tujuanService.submitRealisasiTujuan(any(TujuanRequest.class)))
                 .thenReturn(Mono.just(updated));
@@ -67,6 +67,7 @@ public class TujuanControllerWebFluxTests {
                     Assertions.assertEquals("TUJ-123", body.kodeTujuanPemda());
                     Assertions.assertEquals("test.pdf", body.buktiPendukung());
                     Assertions.assertEquals("keterangan bukti", body.keteranganBuktiPendukung());
+                    Assertions.assertEquals("catatan tujuan", body.keterangan());
                 });
     }
 
@@ -99,7 +100,7 @@ public class TujuanControllerWebFluxTests {
         TujuanResponse updated = new TujuanResponse(1L, "visi", "misi", "TUJ-123",
                 "IND-TUJ-123", "TAR-1", 100.0, "%", "2025", "01",
                 "Kerjasama antar daerah", "", "Tujuan 1", "Indikator 1", "(realisasi/target)*100",
-                "BPS", "Definisi 1", 100.0, 100.0, null, JenisRealisasi.NAIK, "admin", "admin", "file.pdf", "bukti valid");
+                "BPS", "Definisi 1", 100.0, 100.0, null, JenisRealisasi.NAIK, "admin", "admin", "file.pdf", "bukti valid", null);
 
         when(tujuanService.updateFaktorPenunjang(any(FaktorPenunjangRequest.class)))
                 .thenReturn(Mono.just(updated));
@@ -129,7 +130,7 @@ public class TujuanControllerWebFluxTests {
         TujuanResponse updated = new TujuanResponse(1L, "visi", "misi", "TUJ-123",
                 "IND-TUJ-123", "TAR-1", 100.0, "%", "2025", "01",
                 "", "Keterbatasan anggaran", "Tujuan 1", "Indikator 1", "(realisasi/target)*100",
-                "BPS", "Definisi 1", 100.0, 100.0, null, JenisRealisasi.NAIK, "admin", "admin", "file.pdf", "bukti valid");
+                "BPS", "Definisi 1", 100.0, 100.0, null, JenisRealisasi.NAIK, "admin", "admin", "file.pdf", "bukti valid", null);
 
         when(tujuanService.updateFaktorPenghambat(any(FaktorPenghambatRequest.class)))
                 .thenReturn(Mono.just(updated));

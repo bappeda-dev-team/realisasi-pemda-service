@@ -12,6 +12,12 @@ public record FaktorPenunjangTargetRenjaProgramRequest(
         String kodeOpd,
 
         @NotNull @NotEmpty
+        String nip,
+
+        @NotNull @NotEmpty
+        String levelPegawai,
+
+        @NotNull @NotEmpty
         @Schema(example = "5.01.02")
         String kodeProgram,
 

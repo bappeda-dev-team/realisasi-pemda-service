@@ -61,7 +61,7 @@ class RenaksiOpdServiceTest {
     private RenaksiOpd realisasi(String bulan, int nilai) {
         return new RenaksiOpd(
                 1L, KODE_OPD, "2026", bulan, KODE_RENAKSI, BigDecimal.valueOf(nilai),
-                JenisRealisasi.NAIK, "", "",
+                JenisRealisasi.NAIK, "", "", null,
                 null, Instant.now(), Instant.now(), null
         );
     }
@@ -95,7 +95,7 @@ class RenaksiOpdServiceTest {
         RenaksiOpd existing = new RenaksiOpd(
                 9L, KODE_OPD, "2026", "3", KODE_RENAKSI, BigDecimal.valueOf(4),
                 JenisRealisasi.TURUN, "Dukungan anggaran", "Keterbatasan SDM",
-                "pegawai", createdDate, createdDate, "pegawai"
+                "catatan renaksi", "pegawai", createdDate, createdDate, "pegawai"
         );
         when(renaksiOpdRepository.findFirstByKodeOpdAndTahunAndBulanAndKodeRencanaAksiOpd(
                 KODE_OPD, "2026", "3", KODE_RENAKSI))
@@ -215,7 +215,7 @@ class RenaksiOpdServiceTest {
         when(renaksiOpdRepository.findAllByKodeOpdAndTahunAndBulan(KODE_OPD, "2026", "10"))
                 .thenReturn(Flux.just(new RenaksiOpd(
                         1L, KODE_OPD, "2026", "10", KODE_RENAKSI, BigDecimal.valueOf(5),
-                        JenisRealisasi.NAIK, "Dukungan anggaran", "Keterbatasan SDM",
+                        JenisRealisasi.NAIK, "Dukungan anggaran", "Keterbatasan SDM", "catatan renaksi",
                         null, Instant.now(), Instant.now(), null
                 )));
 

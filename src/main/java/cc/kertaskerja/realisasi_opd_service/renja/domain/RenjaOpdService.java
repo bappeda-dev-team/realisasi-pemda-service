@@ -43,7 +43,8 @@ public class RenjaOpdService {
     @Value("${file.upload-dir:uploads}")
     private String uploadDir;
 
-    record RealisasiData(Double realisasi, String faktorPenunjang, String faktorPenghambat, String buktiPendukung) {}
+    record RealisasiData(Double realisasi, String faktorPenunjang, String faktorPenghambat, String buktiPendukung,
+                         String keteranganBuktiPendukung, String keterangan) {}
 
     record CapaianResult(Double capaian, String keteranganCapaian) {}
 
@@ -98,7 +99,7 @@ public class RenjaOpdService {
                             realisasi,
                             existing.jenisRealisasi() != null ? existing.jenisRealisasi() : "NAIK",
                             existing.faktorPenunjang(), existing.faktorPenghambat(),
-                            existing.buktiPendukung(),
+                            existing.buktiPendukung(), existing.keteranganBuktiPendukung(), existing.keterangan(),
                             existing.createdDate(), null, existing.createdBy(), null
                     );
                     return targetProgramRepo.save(updated);
@@ -111,7 +112,7 @@ public class RenjaOpdService {
                             realisasi,
                             "NAIK",
                             "", "",
-                            null,
+                            null, null, null,
                             null, null, null, null
                     );
                     return targetProgramRepo.save(newRecord);
@@ -133,7 +134,7 @@ public class RenjaOpdService {
                             realisasi,
                             existing.jenisRealisasi() != null ? existing.jenisRealisasi() : "NAIK",
                             existing.faktorPenunjang(), existing.faktorPenghambat(),
-                            existing.buktiPendukung(),
+                            existing.buktiPendukung(), existing.keteranganBuktiPendukung(), existing.keterangan(),
                             existing.createdDate(), null, existing.createdBy(), null
                     );
                     return targetKegiatanRepo.save(updated);
@@ -146,7 +147,7 @@ public class RenjaOpdService {
                             realisasi,
                             "NAIK",
                             "", "",
-                            null,
+                            null, null, null,
                             null, null, null, null
                     );
                     return targetKegiatanRepo.save(newRecord);
@@ -172,7 +173,7 @@ public class RenjaOpdService {
                             realisasiPagu,
                             existing.jenisRealisasi() != null ? existing.jenisRealisasi() : "NAIK",
                             existing.faktorPenunjang(), existing.faktorPenghambat(),
-                            existing.buktiPendukung(),
+                            existing.buktiPendukung(), existing.keteranganBuktiPendukung(), existing.keterangan(),
                             existing.createdDate(), null, existing.createdBy(), null
                     );
                     return targetSubKegiatanRepo.save(updated);
@@ -186,7 +187,7 @@ public class RenjaOpdService {
                             realisasiPagu,
                             "NAIK",
                             "", "",
-                            null,
+                            null, null, null,
                             null, null, null, null
                     );
                     return targetSubKegiatanRepo.save(newRecord);
@@ -395,13 +396,15 @@ public class RenjaOpdService {
                 .collectMap(RenjaProgramOpd::kodeTarget,
                         t -> new RealisasiData(
                                 t.realisasi() != null ? t.realisasi().doubleValue() : null,
-                                t.faktorPenunjang(), t.faktorPenghambat(), t.buktiPendukung()));
+                                t.faktorPenunjang(), t.faktorPenghambat(), t.buktiPendukung(),
+                                t.keteranganBuktiPendukung(), t.keterangan()));
 
         Mono<Map<String, RealisasiData>> kegiatanRealisasiMap = targetKegiatanRepo.findAllByKodeOpdAndTahunAndBulan(kodeOpd, tahunStr, bulan)
                 .collectMap(RenjaKegiatanOpd::kodeTarget,
                         t -> new RealisasiData(
                                 t.realisasi() != null ? t.realisasi().doubleValue() : null,
-                                t.faktorPenunjang(), t.faktorPenghambat(), t.buktiPendukung()));
+                                t.faktorPenunjang(), t.faktorPenghambat(), t.buktiPendukung(),
+                                t.keteranganBuktiPendukung(), t.keterangan()));
 
         Mono<List<RenjaSubKegiatanOpd>> subKegiatanListMono = targetSubKegiatanRepo.findAllByKodeOpdAndTahunAndBulan(kodeOpd, tahunStr, bulan)
                 .collectList();
@@ -419,7 +422,8 @@ public class RenjaOpdService {
                         if (item.kodeTarget() != null) {
                             subTargetMap.put(item.kodeTarget(), new RealisasiData(
                                     item.realisasi() != null ? item.realisasi().doubleValue() : null,
-                                    item.faktorPenunjang(), item.faktorPenghambat(), item.buktiPendukung()));
+                                    item.faktorPenunjang(), item.faktorPenghambat(), item.buktiPendukung(),
+                                    item.keteranganBuktiPendukung(), item.keterangan()));
                         }
                         if (item.kodePagu() != null && item.realisasiPagu() != null) {
                             subPaguMap.put(item.kodePagu(), item.realisasiPagu().doubleValue());
@@ -485,7 +489,7 @@ public class RenjaOpdService {
                                 .map(t -> new RenjaOpdPenetapanResponse.TargetPenetapan(
                                         t.id(), t.kodeTarget(), t.tahun(), null,
                                         t.target(), null, t.satuan(), null, null,
-                                        null, null, null
+                                        null, null, null, null, null
                                 ))
                                 .toList()
                 ))
@@ -507,7 +511,7 @@ public class RenjaOpdService {
                                 .map(t -> new RenjaOpdPenetapanResponse.TargetPenetapan(
                                         t.id(), t.kodeTarget(), t.tahun(), null,
                                         t.target(), null, t.satuan(), null, null,
-                                        null, null, null
+                                        null, null, null, null, null
                                 ))
                                 .toList()
                 ))
@@ -529,7 +533,7 @@ public class RenjaOpdService {
                                 .map(t -> new RenjaOpdPenetapanResponse.TargetPenetapan(
                                         t.id(), t.kodeTarget(), t.tahun(), null,
                                         t.target(), null, t.satuan(), null, null,
-                                        null, null, null
+                                        null, null, null, null, null
                                 ))
                                 .toList()
                 ))
@@ -563,7 +567,9 @@ public class RenjaOpdService {
                                             capaianResult.capaian(), capaianResult.keteranganCapaian(),
                                             data != null ? data.faktorPenunjang() : null,
                                             data != null ? data.faktorPenghambat() : null,
-                                            data != null ? data.buktiPendukung() : null
+                                            data != null ? data.buktiPendukung() : null,
+                                            data != null ? data.keteranganBuktiPendukung() : null,
+                                            data != null ? data.keterangan() : null
                                     );
                                 })
                                 .toList()
@@ -594,7 +600,9 @@ public class RenjaOpdService {
                                             capaianResult.capaian(), capaianResult.keteranganCapaian(),
                                             data != null ? data.faktorPenunjang() : null,
                                             data != null ? data.faktorPenghambat() : null,
-                                            data != null ? data.buktiPendukung() : null
+                                            data != null ? data.buktiPendukung() : null,
+                                            data != null ? data.keteranganBuktiPendukung() : null,
+                                            data != null ? data.keterangan() : null
                                     );
                                 })
                                 .toList()
@@ -626,7 +634,9 @@ public class RenjaOpdService {
                                             capaianResult.capaian(), capaianResult.keteranganCapaian(),
                                             data != null ? data.faktorPenunjang() : null,
                                             data != null ? data.faktorPenghambat() : null,
-                                            data != null ? data.buktiPendukung() : null
+                                            data != null ? data.buktiPendukung() : null,
+                                            data != null ? data.keteranganBuktiPendukung() : null,
+                                            data != null ? data.keterangan() : null
                                     );
                                 })
                                 .toList()
@@ -693,7 +703,7 @@ public class RenjaOpdService {
                             existing.id(), existing.kodeOpd(), existing.tahun(), existing.bulan(),
                             existing.kodeProgram(), existing.kodeIndikator(), existing.kodeTarget(), existing.kodePagu(),
                             existing.realisasi(), existing.jenisRealisasi(), existing.faktorPenunjang(), existing.faktorPenghambat(),
-                            filePath, existing.createdDate(), existing.lastModifiedDate(), existing.createdBy(), existing.lastModifiedBy()
+                            filePath, existing.keteranganBuktiPendukung(), existing.keterangan(), existing.createdDate(), existing.lastModifiedDate(), existing.createdBy(), existing.lastModifiedBy()
                     );
                     return targetProgramRepo.save(updated);
                 }));
@@ -707,7 +717,7 @@ public class RenjaOpdService {
                             existing.id(), existing.kodeOpd(), existing.tahun(), existing.bulan(),
                             existing.kodeKegiatan(), existing.kodeIndikator(), existing.kodeTarget(), existing.kodePagu(),
                             existing.realisasi(), existing.jenisRealisasi(), existing.faktorPenunjang(), existing.faktorPenghambat(),
-                            filePath, existing.createdDate(), existing.lastModifiedDate(), existing.createdBy(), existing.lastModifiedBy()
+                            filePath, existing.keteranganBuktiPendukung(), existing.keterangan(), existing.createdDate(), existing.lastModifiedDate(), existing.createdBy(), existing.lastModifiedBy()
                     );
                     return targetKegiatanRepo.save(updated);
                 }));
@@ -721,7 +731,7 @@ public class RenjaOpdService {
                             existing.id(), existing.kodeOpd(), existing.tahun(), existing.bulan(),
                             existing.kodeSubkegiatan(), existing.kodeIndikator(), existing.kodeTarget(), existing.kodePagu(),
                             existing.realisasi(), existing.realisasiPagu(), existing.jenisRealisasi(), existing.faktorPenunjang(), existing.faktorPenghambat(),
-                            filePath, existing.createdDate(), existing.lastModifiedDate(), existing.createdBy(), existing.lastModifiedBy()
+                            filePath, existing.keteranganBuktiPendukung(), existing.keterangan(), existing.createdDate(), existing.lastModifiedDate(), existing.createdBy(), existing.lastModifiedBy()
                     );
                     return targetSubKegiatanRepo.save(updated);
                 }));

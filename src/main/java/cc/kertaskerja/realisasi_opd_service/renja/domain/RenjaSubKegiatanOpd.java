@@ -46,6 +46,12 @@ public record RenjaSubKegiatanOpd(
         @Column("bukti_pendukung")
         String buktiPendukung,
 
+        @Column("keterangan_bukti_pendukung")
+        String keteranganBuktiPendukung,
+
+        @Column("keterangan")
+        String keterangan,
+
         @CreatedDate Instant createdDate,
         @LastModifiedDate Instant lastModifiedDate,
         @CreatedBy String createdBy,
@@ -55,6 +61,7 @@ public record RenjaSubKegiatanOpd(
         return new RenjaSubKegiatanOpd(
                 id, kodeOpd, tahun, bulan, kodeSubkegiatan, kodeIndikator, kodeTarget, kodePagu,
                 realisasi, realisasiPagu, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung,
+                keteranganBuktiPendukung, keterangan,
                 createdDate, lastModifiedDate, createdBy, lastModifiedBy
         );
     }
@@ -63,6 +70,7 @@ public record RenjaSubKegiatanOpd(
         return new RenjaSubKegiatanOpd(
                 id, kodeOpd, tahun, bulan, kodeSubkegiatan, kodeIndikator, kodeTarget, kodePagu,
                 realisasi, realisasiPagu, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung,
+                keteranganBuktiPendukung, keterangan,
                 createdDate, lastModifiedDate, createdBy, lastModifiedBy
         );
     }

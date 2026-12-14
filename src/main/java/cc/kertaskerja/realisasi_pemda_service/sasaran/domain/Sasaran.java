@@ -39,6 +39,8 @@ public record Sasaran(
         String buktiPendukung,
         @Column("keterangan_bukti_pendukung")
         String keteranganBuktiPendukung,
+        @Column("keterangan")
+        String keterangan,
 
 
         @CreatedBy
@@ -63,11 +65,12 @@ public record Sasaran(
             JenisRealisasi jenisRealisasi,
             SasaranStatus status,
             String buktiPendukung,
-            String keteranganBuktiPendukung
+            String keteranganBuktiPendukung,
+            String keterangan
     ) {
         return new Sasaran(null,
                 kodeSasaranPemda, kodeIndikator, kodeTarget,
-                realisasi, satuan, tahun, bulan, faktorPenunjang, faktorPenghambat, jenisRealisasi, status, buktiPendukung, keteranganBuktiPendukung,
+                realisasi, satuan, tahun, bulan, faktorPenunjang, faktorPenghambat, jenisRealisasi, status, buktiPendukung, keteranganBuktiPendukung, keterangan,
                 null, null, null, null);
     }
 

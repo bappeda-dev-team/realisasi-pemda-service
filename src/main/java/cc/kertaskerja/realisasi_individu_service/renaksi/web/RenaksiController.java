@@ -49,12 +49,12 @@ public class RenaksiController {
             @Parameter(description = "NIP pelaksana", example = "197502022010012013") @PathVariable String nip,
             @Parameter(description = "Kode OPD", example = "8.01.0.00.0.00.01.0000") @PathVariable String kodeOpd,
             @Parameter(description = "Tahun", example = "2026") @PathVariable String tahun,
-            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @RequestParam(required = false) String levelPegawai,
+            @Parameter(description = "Level Pegawai (opsional)", example = "level_1") @PathVariable String levelPegawai,
             @Parameter(description = "Bulan (1-12) (opsional)", example = "1") @RequestParam(required = false) String bulan) {
         if (nip == null || nip.isBlank() || kodeOpd == null || kodeOpd.isBlank() || tahun == null || tahun.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parameter nip, kodeOpd, dan tahun tidak boleh kosong");
         }
-        return renaksiService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), levelPegawai, bulan);
+        return renaksiService.getPenetapanByNip(nip, kodeOpd, Integer.parseInt(tahun), bulan, levelPegawai);
     }
 
     @GetMapping("/kodeOpd/{kodeOpd}/tahun/{tahun}/levelPegawai/{levelPegawai}/bulan/{bulan}/levelRole/{levelRole}/nip/{nip}")
@@ -181,5 +181,19 @@ public class RenaksiController {
         return renaksiService.updateFaktorPenghambat(request);
     }
 
+    @PostMapping("/keterangan")
+    @Operation(summary = "Perbarui keterangan renaksi individu", description = "Memperbarui hanya field keterangan pada realisasi renaksi individu berdasarkan composite key.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Berhasil diperbarui", content = @Content(schema = @Schema(implementation = RenaksiIndividu.class))),
+            @ApiResponse(responseCode = "400", description = "Payload tidak valid", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Data tidak ditemukan", content = @Content)
+    })
+    public Mono<RenaksiIndividu> updateKeterangan(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Payload keterangan renaksi individu", required = true,
+                    content = @Content(schema = @Schema(implementation = KeteranganRenaksiRequest.class)))
+            @RequestBody @Valid KeteranganRenaksiRequest request) {
+        return renaksiService.updateKeterangan(request);
+    }
 
 }

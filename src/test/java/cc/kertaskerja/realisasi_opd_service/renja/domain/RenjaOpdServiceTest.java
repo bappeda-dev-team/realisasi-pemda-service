@@ -99,20 +99,20 @@ class RenjaOpdServiceTest {
         when(targetProgramRepo.findAllByKodeOpdAndTahunAndBulan("5.01.5.05.0.00.01.0000", "2026", "1"))
                 .thenReturn(Flux.just(
                         new RenjaProgramOpd(1L, "5.01.5.05.0.00.01.0000", "2026", "1",
-                                "5.01.02", "IND-001", "TGT-001", "", BigDecimal.valueOf(70), "NAIK", "", "", "",
+                                "5.01.02", "IND-001", "TGT-001", "", BigDecimal.valueOf(70), "NAIK", "", "", "", null, null,
                                 Instant.now(), Instant.now(), null, null)
                 ));
         when(targetKegiatanRepo.findAllByKodeOpdAndTahunAndBulan("5.01.5.05.0.00.01.0000", "2026", "1"))
                 .thenReturn(Flux.just(
                         new RenjaKegiatanOpd(2L, "5.01.5.05.0.00.01.0000", "2026", "1",
-                                "5.01.02.2.01", "IND-002", "TGT-002", "", BigDecimal.valueOf(70), "NAIK", "", "", "",
+                                "5.01.02.2.01", "IND-002", "TGT-002", "", BigDecimal.valueOf(70), "NAIK", "", "", "", null, null,
                                 Instant.now(), Instant.now(), null, null)
                 ));
         when(targetSubKegiatanRepo.findAllByKodeOpdAndTahunAndBulan("5.01.5.05.0.00.01.0000", "2026", "1"))
                 .thenReturn(Flux.just(
                         new RenjaSubKegiatanOpd(3L, "5.01.5.05.0.00.01.0000", "2026", "1",
                                 "5.01.02.2.01.0005", "IND-003", "TGT-003", "PAGU-3", BigDecimal.valueOf(70),
-                                BigDecimal.valueOf(5000000.0), "NAIK", "", "", "",
+                                BigDecimal.valueOf(5000000.0), "NAIK", "", "", "", null, null,
                                 Instant.now(), Instant.now(), null, null)
                 ));
 
@@ -170,7 +170,7 @@ class RenjaOpdServiceTest {
         RenjaProgramOpd existing = new RenjaProgramOpd(
                 1L, "5.01.5.05.0.00.01.0000", "2026", "1",
                 "5.01.02", "IND-001", "TGT-001", "PAGU-1",
-                BigDecimal.valueOf(40.0), "NAIK", "Faktor A", "Faktor B", "bukti.pdf",
+                BigDecimal.valueOf(40.0), "NAIK", "Faktor A", "Faktor B", "bukti.pdf", "keterangan bukti", "catatan renja",
                 Instant.now(), Instant.now(), "admin", "admin"
         );
         when(targetProgramRepo.findByKodeOpdAndKodeProgramAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
@@ -283,7 +283,7 @@ class RenjaOpdServiceTest {
                 .thenReturn(Flux.just(
                         new RenjaSubKegiatanOpd(3L, "5.01.5.05.0.00.01.0000", "2026", "1",
                                 "5.01.02.2.01.0005", "IND-003", "TGT-003", "PAGU-3",
-                                BigDecimal.valueOf(70), BigDecimal.valueOf(5_000_000), "NAIK", "", "", "",
+                                BigDecimal.valueOf(70), BigDecimal.valueOf(5_000_000), "NAIK", "", "", "", null, null,
                                 Instant.now(), Instant.now(), null, null)
                 ));
 
@@ -313,13 +313,13 @@ class RenjaOpdServiceTest {
 
     private RenjaProgramOpd programRecord(String bulan, String kodeIndikator, String kodeTarget, double realisasi) {
         return new RenjaProgramOpd(1L, "5.01.5.05.0.00.01.0000", "2026", bulan,
-                "5.01.02", kodeIndikator, kodeTarget, "", BigDecimal.valueOf(realisasi), "NAIK", "", "", "",
+                "5.01.02", kodeIndikator, kodeTarget, "", BigDecimal.valueOf(realisasi), "NAIK", "", "", "", null, null,
                 Instant.now(), Instant.now(), null, null);
     }
 
     private RenjaKegiatanOpd kegiatanRecord(String bulan, String kodeIndikator, String kodeTarget, double realisasi) {
         return new RenjaKegiatanOpd(2L, "5.01.5.05.0.00.01.0000", "2026", bulan,
-                "5.01.02.2.01", kodeIndikator, kodeTarget, "", BigDecimal.valueOf(realisasi), "NAIK", "", "", "",
+                "5.01.02.2.01", kodeIndikator, kodeTarget, "", BigDecimal.valueOf(realisasi), "NAIK", "", "", "", null, null,
                 Instant.now(), Instant.now(), null, null);
     }
 

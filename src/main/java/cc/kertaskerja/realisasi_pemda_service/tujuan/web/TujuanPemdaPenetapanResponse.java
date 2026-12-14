@@ -67,7 +67,9 @@ public record TujuanPemdaPenetapanResponse(
             String buktiPendukung,
 
             @JsonProperty("keterangan_bukti_pendukung")
-            String keteranganBuktiPendukung
+            String keteranganBuktiPendukung,
+
+            String keterangan
     ) {
     }
 }

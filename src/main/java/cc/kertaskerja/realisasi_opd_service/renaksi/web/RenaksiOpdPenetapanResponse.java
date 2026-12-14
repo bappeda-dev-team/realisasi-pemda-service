@@ -60,6 +60,9 @@ public record RenaksiOpdPenetapanResponse(
             String faktorPenunjang,
 
             @JsonProperty("faktor_penghambat")
-            String faktorPenghambat
+            String faktorPenghambat,
+
+            @JsonProperty("keterangan")
+            String keterangan
     ) {}
 }

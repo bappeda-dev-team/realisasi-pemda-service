@@ -52,6 +52,9 @@ public record RekinIndividu(
         @Column("keterangan_bukti_pendukung")
         String keteranganBuktiPendukung,
 
+        @Column("keterangan")
+        String keterangan,
+
         @CreatedBy
         @Column("created_by")
         String createdBy,
@@ -65,6 +68,19 @@ public record RekinIndividu(
         @Column("last_modified_date")
         Instant lastModifiedDate
 ) {
+    public RekinIndividu(
+            Long id, String kodeOpd, String nip, String tahun, String bulan, String levelPegawai,
+            String kodePkRekin, String kodeIndikatorPkRekin, String kodeTargetPkRekin, String kodeSasaranOpd,
+            BigDecimal realisasi, JenisRealisasi jenisRealisasi, String faktorPenunjang, String faktorPenghambat,
+            String buktiPendukung, String keteranganBuktiPendukung,
+            String createdBy, String lastModifiedBy, Instant createdDate, Instant lastModifiedDate
+    ) {
+        this(id, kodeOpd, nip, tahun, bulan, levelPegawai, kodePkRekin, kodeIndikatorPkRekin,
+                kodeTargetPkRekin, kodeSasaranOpd, realisasi, jenisRealisasi, faktorPenunjang,
+                faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, null,
+                createdBy, lastModifiedBy, createdDate, lastModifiedDate);
+    }
+
     public record CapaianResult(Double capaian, String keteranganCapaian) {}
 
     public static CapaianResult hitungCapaian(Double realisasi, Double target) {
@@ -79,6 +95,14 @@ public record RekinIndividu(
             calculatedCapaian = 100.0;
         }
         return new CapaianResult(calculatedCapaian, keteranganCapaian);
+    }
+
+    public RekinIndividu withKeterangan(String keterangan) {
+        return new RekinIndividu(id, kodeOpd, nip, tahun, bulan, levelPegawai,
+                kodePkRekin, kodeIndikatorPkRekin, kodeTargetPkRekin, kodeSasaranOpd,
+                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat,
+                buktiPendukung, keteranganBuktiPendukung, keterangan,
+                createdBy, lastModifiedBy, createdDate, lastModifiedDate);
     }
 
     public static RekinIndividu of(
@@ -98,11 +122,34 @@ public record RekinIndividu(
             String buktiPendukung,
             String keteranganBuktiPendukung
     ) {
+        return of(kodeOpd, nip, tahun, bulan, levelPegawai, kodePkRekin, kodeIndikatorPkRekin,
+                kodeTargetPkRekin, kodeSasaranOpd, realisasi, jenisRealisasi, faktorPenunjang,
+                faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, null);
+    }
+
+    public static RekinIndividu of(
+            String kodeOpd,
+            String nip,
+            String tahun,
+            String bulan,
+            String levelPegawai,
+            String kodePkRekin,
+            String kodeIndikatorPkRekin,
+            String kodeTargetPkRekin,
+            String kodeSasaranOpd,
+            BigDecimal realisasi,
+            JenisRealisasi jenisRealisasi,
+            String faktorPenunjang,
+            String faktorPenghambat,
+            String buktiPendukung,
+            String keteranganBuktiPendukung,
+            String keterangan
+    ) {
         return new RekinIndividu(
                 null, kodeOpd, nip, tahun, bulan, levelPegawai,
                 kodePkRekin, kodeIndikatorPkRekin, kodeTargetPkRekin,
                 kodeSasaranOpd,
-                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung,
+                realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan,
                 null, null, null, null
         );
     }

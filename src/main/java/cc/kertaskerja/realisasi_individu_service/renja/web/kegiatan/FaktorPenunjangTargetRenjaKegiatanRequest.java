@@ -11,6 +11,9 @@ public record FaktorPenunjangTargetRenjaKegiatanRequest(
         @Schema(example = "5.01.5.05.0.00.01.0000")
         String kodeOpd,
 
+        @NotNull @NotEmpty String nip,
+        @NotNull @NotEmpty String levelPegawai,
+
         @NotNull @NotEmpty
         @Schema(example = "5.01.02.001")
         String kodeKegiatan,

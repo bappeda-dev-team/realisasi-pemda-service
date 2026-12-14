@@ -88,7 +88,7 @@ public class TujuanServiceTests {
 
         Tujuan realisasi = Tujuan.of(
                 "TUJ-1", "IND-1", "TAR-1", 80.0, "%", "2026", "3",
-                "", "", JenisRealisasi.NAIK, TujuanStatus.UNCHECKED, "file.pdf", "keterangan");
+                "", "", JenisRealisasi.NAIK, TujuanStatus.UNCHECKED, "file.pdf", "keterangan", "catatan tujuan");
 
         when(penetapanClient.fetchTujuanPemda(2026)).thenReturn(Mono.just(List.of(data)));
         when(tujuanRepository.findAllByTahunAndBulan("2026", "3")).thenReturn(Flux.just(realisasi));
@@ -114,6 +114,7 @@ public class TujuanServiceTests {
                     assertEquals(80.0, normal.targets().getFirst().realisasi());
                     assertEquals(80.0, normal.targets().getFirst().capaian());
                     assertEquals(JenisRealisasi.NAIK, normal.targets().getFirst().jenisRealisasi());
+                    assertEquals("catatan tujuan", normal.targets().getFirst().keterangan());
                     return true;
                 })
                 .verifyComplete();

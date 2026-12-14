@@ -9,11 +9,14 @@ import cc.kertaskerja.realisasi_individu_service.renja.domain.kegiatan.RenjaKegi
 import cc.kertaskerja.realisasi_individu_service.renja.domain.program.RenjaProgramIndividu;
 import cc.kertaskerja.realisasi_individu_service.renja.domain.program.RenjaProgramIndividuRepository;
 import cc.kertaskerja.realisasi_individu_service.renja.domain.subkegiatan.RenjaSubKegiatanIndividuRepository;
+import cc.kertaskerja.realisasi_individu_service.renja.web.program.KeteranganTargetRenjaProgramRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
@@ -125,23 +128,24 @@ class RenjaIndividuServiceTest {
     @Test
     void submitProgram_ShouldCalculateCapaianFromPenetapanTarget() {
         var req = new cc.kertaskerja.realisasi_individu_service.renja.web.program.RenjaIndividuProgramRequest(
-                "8.01.0.00.0.00.01.0000", "2026", "level_1", "1", "198701252015051001",
-                "8.01.03", "IND-001", "TGT-001", "PAGU-1",
-                50.0, JenisRealisasi.NAIK, "bukti.pdf", "keterangan"
+                 "8.01.0.00.0.00.01.0000", "2026", "level_1", "1", "198701252015051001",
+                 "REKIN-PEG-2026-04362", "IND-001", "TGT-001", "PAGU-1",
+                50.0, JenisRealisasi.NAIK, "bukti.pdf", "keterangan-bukti", "Catatan realisasi"
         );
 
         when(penetapanClient.fetchRenjaIndividu("198701252015051001", "8.01.0.00.0.00.01.0000", 2026, "level_1"))
                 .thenReturn(Mono.just(createPenetapanData()));
 
-        when(programRepo.findByKodeOpdAndKodeProgramAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
-                "8.01.0.00.0.00.01.0000", "8.01.03", "IND-001", "TGT-001", "2026", "1"))
-                .thenReturn(Mono.empty());
+        when(programRepo.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+                "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "level_1", "1",
+                "REKIN-PEG-2026-04362", "IND-001", "TGT-001", "PAGU-1"))
+                .thenReturn(Flux.empty());
 
         RenjaProgramIndividu savedProg = new RenjaProgramIndividu(
                 1L, "8.01.0.00.0.00.01.0000", "198701252015051001", "2026", "level_1", "1",
-                "8.01.03", "IND-001", "TGT-001", "PAGU-1",
+                 "REKIN-PEG-2026-04362", "IND-001", "TGT-001", "PAGU-1",
                 BigDecimal.valueOf(50.0), "NAIK",
-                "", "", "bukti.pdf", "keterangan",
+                "", "", "bukti.pdf", "keterangan-bukti", "Catatan realisasi",
                 null, null, null, null
         );
         when(programRepo.save(any(RenjaProgramIndividu.class))).thenReturn(Mono.just(savedProg));
@@ -155,14 +159,96 @@ class RenjaIndividuServiceTest {
                     assertEquals(100.0, res.target());
                     assertEquals(50.0, res.capaianTarget());
                     assertEquals("PROGRAM PENINGKATAN PERAN", res.program());
+                    assertEquals("Catatan realisasi", res.keterangan());
                 })
                 .verifyComplete();
 
+         verify(programRepo).save(argThat(saved -> "REKIN-PEG-2026-04362".equals(saved.kodeProgram())));
         verify(renjaOpdService, times(1)).syncRealisasiProgram(
                 eq("8.01.0.00.0.00.01.0000"), eq("2026"), eq("1"),
-                eq("8.01.03"), eq("IND-001"), eq("TGT-001"), eq("PAGU-1"),
+                 eq("REKIN-PEG-2026-04362"), eq("IND-001"), eq("TGT-001"), eq("PAGU-1"),
                 eq(BigDecimal.valueOf(50.0))
         );
+    }
+
+    @Test
+    void updateKeteranganProgram_ShouldUseCompleteTargetIdentity() {
+        var req = new KeteranganTargetRenjaProgramRequest(
+                "8.01.0.00.0.00.01.0000", "198701252015051001", "8.01.03",
+                "IND-001", "TGT-001", "PAGU-1", "2026", "1", "level_1",
+                "Catatan baru");
+        var existing = new RenjaProgramIndividu(
+                1L, req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.kodePagu(),
+                BigDecimal.ONE, "NAIK", "", "", null, null, null, null, null, null);
+        var saved = existing.withKeterangan(req.keterangan());
+
+        when(programRepo.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+                req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.kodePagu()))
+                .thenReturn(Flux.just(existing));
+        when(programRepo.save(existing.withKeterangan(req.keterangan()))).thenReturn(Mono.just(saved));
+
+        StepVerifier.create(renjaIndividuService.updateKeteranganProgram(req))
+                .expectNext(saved)
+                .verifyComplete();
+
+        verify(programRepo).save(existing.withKeterangan(req.keterangan()));
+    }
+
+    @Test
+    void updateKeteranganProgram_ShouldCreateTargetWithoutRealisasi() {
+        var req = new KeteranganTargetRenjaProgramRequest(
+                "OPD", "NIP", "PROGRAM", "INDIKATOR", "TARGET", "PAGU",
+                "2026", "1", "level_1", "Catatan awal");
+        var created = new RenjaProgramIndividu(
+                1L, req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.kodePagu(),
+                null, null, "", "", null, null, req.keterangan(), null, null, null, null);
+
+        when(programRepo.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+                req.kodeOpd(), req.nip(), req.tahun(), req.levelPegawai(), req.bulan(),
+                req.kodeProgram(), req.kodeIndikator(), req.kodeTarget(), req.kodePagu()))
+                .thenReturn(Flux.empty());
+        when(programRepo.save(any(RenjaProgramIndividu.class))).thenReturn(Mono.just(created));
+
+        StepVerifier.create(renjaIndividuService.updateKeteranganProgram(req))
+                .expectNext(created)
+                .verifyComplete();
+
+        var captor = org.mockito.ArgumentCaptor.forClass(RenjaProgramIndividu.class);
+        verify(programRepo).save(captor.capture());
+        var saved = captor.getValue();
+        assertNull(saved.realisasi());
+        assertNull(saved.jenisRealisasi());
+        assertEquals("", saved.faktorPenunjang());
+        assertEquals("", saved.faktorPenghambat());
+        assertEquals(req.keterangan(), saved.keterangan());
+    }
+
+    @Test
+    void updateKeteranganProgram_ShouldReturnConflictWhenCompleteIdentityIsDuplicated() {
+        var req = new KeteranganTargetRenjaProgramRequest(
+                "OPD", "NIP", "PROGRAM", "INDIKATOR", "TARGET", "PAGU",
+                "2026", "1", "level_1", "Catatan");
+        var first = new RenjaProgramIndividu(
+                1L, "OPD", "NIP", "2026", "level_1", "1", "PROGRAM", "INDIKATOR",
+                "TARGET", "PAGU", BigDecimal.ONE, "NAIK", "", "", null, null, null, null, null, null);
+        var second = new RenjaProgramIndividu(
+                2L, "OPD", "NIP", "2026", "level_1", "1", "PROGRAM", "INDIKATOR",
+                "TARGET", "PAGU", BigDecimal.ONE, "NAIK", "", "", null, null, null, null, null, null);
+
+        when(programRepo.findAllByKodeOpdAndNipAndTahunAndLevelPegawaiAndBulanAndKodeProgramAndKodeIndikatorAndKodeTargetAndKodePagu(
+                anyString(), anyString(), anyString(), anyString(), anyString(),
+                anyString(), anyString(), anyString(), anyString()))
+                .thenReturn(Flux.just(first, second));
+
+        StepVerifier.create(renjaIndividuService.updateKeteranganProgram(req))
+                .expectErrorMatches(error -> error instanceof ResponseStatusException
+                        && ((ResponseStatusException) error).getStatusCode() == HttpStatus.CONFLICT)
+                .verify();
+
+        verify(programRepo, never()).save(any());
     }
 
     @Test

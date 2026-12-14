@@ -35,6 +35,8 @@ public record Tujuan(
         String buktiPendukung,
         @Column("keterangan_bukti_pendukung")
         String keteranganBuktiPendukung,
+        @Column("keterangan")
+        String keterangan,
 
 
         @CreatedBy
@@ -59,11 +61,12 @@ public record Tujuan(
             JenisRealisasi jenisRealisasi,
             TujuanStatus status,
             String buktiPendukung,
-            String keteranganBuktiPendukung
+            String keteranganBuktiPendukung,
+            String keterangan
     ) {
         return new Tujuan(null,
                 kodeTujuanPemda, kodeIndikator, kodeTarget,
-                realisasi, satuan, tahun, bulan, faktorPenunjang, faktorPenghambat, jenisRealisasi, status, buktiPendukung, keteranganBuktiPendukung,
+                realisasi, satuan, tahun, bulan, faktorPenunjang, faktorPenghambat, jenisRealisasi, status, buktiPendukung, keteranganBuktiPendukung, keterangan,
                 null, null, null, null);
     }
 

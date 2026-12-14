@@ -12,6 +12,7 @@ import cc.kertaskerja.integration.penetapan.PenetapanTujuanPemdaClient;
 import cc.kertaskerja.integration.penetapan.tujuan_pemda.PenetapanTujuanPemda;
 import cc.kertaskerja.realisasi_pemda_service.tujuan.web.PenetapanTujuanPemdaListResponse;
 import cc.kertaskerja.realisasi_pemda_service.tujuan.web.TujuanPemdaPenetapanResponse;
+import cc.kertaskerja.realisasi_pemda_service.tujuan.web.KeteranganRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.codec.multipart.FilePart;
 import org.springframework.stereotype.Service;
@@ -52,7 +53,7 @@ public class TujuanService {
                                 req.kodeTujuanPemda(), req.kodeIndikator(), req.kodeTarget(),
                                 req.realisasi(), req.satuan(),
                                 req.tahun(), req.bulan(),
-                                req.jenisRealisasi(), bukti, req.keteranganBuktiPendukung());
+                                req.jenisRealisasi(), bukti, req.keteranganBuktiPendukung(), req.keterangan());
                         return tujuanRepository.save(baru);
                     }));
         } else {
@@ -65,7 +66,7 @@ public class TujuanService {
                                 req.kodeTujuanPemda(), req.kodeIndikator(), req.kodeTarget(),
                                 req.realisasi(), req.satuan(),
                                 req.tahun(), req.bulan(),
-                                req.jenisRealisasi(), bukti, req.keteranganBuktiPendukung());
+                                req.jenisRealisasi(), bukti, req.keteranganBuktiPendukung(), req.keterangan());
                         return tujuanRepository.save(baru);
                     }));
         }
@@ -81,7 +82,7 @@ public class TujuanService {
                 entity.faktorPenunjang(), entity.faktorPenghambat(),
                 null, null, null, null, null, null, null, null,
                 entity.jenisRealisasi(), entity.createdBy(), entity.lastModifiedBy(),
-                entity.buktiPendukung(), entity.keteranganBuktiPendukung()
+                entity.buktiPendukung(), entity.keteranganBuktiPendukung(), entity.keterangan()
         );
     }
 
@@ -119,7 +120,7 @@ public class TujuanService {
                     response.faktorPenunjang(), response.faktorPenghambat(),
                     penetapan.tujuanPemda(), null, null, null, null, null, null, null,
                     response.jenisRealisasi(), response.createdBy(), response.lastModifiedBy(),
-                    response.buktiPendukung(), response.keteranganBuktiPendukung()
+                    response.buktiPendukung(), response.keteranganBuktiPendukung(), response.keterangan()
             );
         }
 
@@ -152,7 +153,7 @@ public class TujuanService {
                 matchedIndikator.get().definisiOperasional(),
                 target, capaian, keteranganCapaian,
                 response.jenisRealisasi(), response.createdBy(), response.lastModifiedBy(),
-                response.buktiPendukung(), response.keteranganBuktiPendukung()
+                response.buktiPendukung(), response.keteranganBuktiPendukung(), response.keterangan()
         );
     }
 
@@ -172,6 +173,7 @@ public class TujuanService {
                 TujuanStatus.UNCHECKED,
                 buktiPendukung != null && !buktiPendukung.isBlank() ? buktiPendukung : existing.buktiPendukung(),
                 req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                 existing.createdBy(),
                 existing.createdDate(),
                 existing.lastModifiedDate(),
@@ -179,7 +181,7 @@ public class TujuanService {
         );
     }
 
-    public static Tujuan buildUncheckedRealisasiTujuan(String kodeTujuanPemda, String kodeIndikator, String kodeTarget, Double realisasi, String satuan, String tahun, String bulan, JenisRealisasi jenisRealisasi, String buktiPendukung, String keteranganBuktiPendukung) {
+    public static Tujuan buildUncheckedRealisasiTujuan(String kodeTujuanPemda, String kodeIndikator, String kodeTarget, Double realisasi, String satuan, String tahun, String bulan, JenisRealisasi jenisRealisasi, String buktiPendukung, String keteranganBuktiPendukung, String keterangan) {
         return Tujuan.of(kodeTujuanPemda,
                 kodeIndikator,
                 kodeTarget, realisasi, satuan, tahun, bulan,
@@ -188,7 +190,8 @@ public class TujuanService {
                 jenisRealisasi,
                 TujuanStatus.UNCHECKED,
                 buktiPendukung,
-                keteranganBuktiPendukung);
+                keteranganBuktiPendukung,
+                keterangan);
     }
 
     public Flux<Tujuan> getRealisasiTujuanByTahunAndBulan(String tahun, String bulan) {
@@ -278,6 +281,7 @@ public class TujuanService {
                             TujuanStatus.UNCHECKED,
                             existing.buktiPendukung(),
                             existing.keteranganBuktiPendukung(),
+                            existing.keterangan(),
                             existing.createdBy(),
                             existing.createdDate(),
                             existing.lastModifiedDate(),
@@ -309,6 +313,7 @@ public class TujuanService {
                             TujuanStatus.UNCHECKED,
                             existing.buktiPendukung(),
                             existing.keteranganBuktiPendukung(),
+                            existing.keterangan(),
                             existing.createdBy(),
                             existing.createdDate(),
                             existing.lastModifiedDate(),
@@ -316,6 +321,39 @@ public class TujuanService {
                     );
                     return tujuanRepository.save(updated);
                 })
+                .map(this::toResponse)
+                 .flatMap(response -> applyPenetapan(Mono.just(response), req.tahun()));
+    }
+
+    public Mono<TujuanResponse> updateKeterangan(KeteranganRequest req) {
+        return tujuanRepository
+                .findFirstByKodeTujuanPemdaAndKodeIndikatorAndKodeTargetAndTahunAndBulan(
+                        req.kodeTujuanPemda(), req.kodeIndikator(), req.kodeTarget(), req.tahun(), req.bulan())
+                .switchIfEmpty(Mono.defer(() -> tujuanRepository.save(buildUncheckedRealisasiTujuan(
+                        req.kodeTujuanPemda(), req.kodeIndikator(), req.kodeTarget(),
+                        null, "", req.tahun(), req.bulan(), null,
+                        "", null, req.keterangan()))))
+                .flatMap(existing -> tujuanRepository.save(new Tujuan(
+                        existing.id(),
+                        existing.kodeTujuanPemda(),
+                        existing.kodeIndikator(),
+                        existing.kodeTarget(),
+                        existing.realisasi(),
+                        existing.satuan(),
+                        existing.tahun(),
+                        existing.bulan(),
+                        existing.faktorPenunjang(),
+                        existing.faktorPenghambat(),
+                        existing.jenisRealisasi(),
+                        TujuanStatus.UNCHECKED,
+                        existing.buktiPendukung(),
+                        existing.keteranganBuktiPendukung(),
+                        req.keterangan(),
+                        existing.createdBy(),
+                        existing.createdDate(),
+                        existing.lastModifiedDate(),
+                        existing.lastModifiedBy()
+                )))
                 .map(this::toResponse)
                 .flatMap(response -> applyPenetapan(Mono.just(response), req.tahun()));
     }
@@ -430,6 +468,7 @@ public class TujuanService {
         String faktorPenghambat = matched != null ? matched.faktorPenghambat() : null;
         String buktiPendukung = matched != null ? matched.buktiPendukung() : null;
         String keteranganBuktiPendukung = matched != null ? matched.keteranganBuktiPendukung() : null;
+        String keterangan = matched != null ? matched.keterangan() : null;
         
         Double capaian = matched != null ? matched.hitungCapaian(t.target()) : null;
         String keteranganCapaian = matched != null ? matched.keteranganCapaian(t.target()) : null;
@@ -438,7 +477,7 @@ public class TujuanService {
         return new TujuanPemdaPenetapanResponse.TargetPenetapan(
                 t.kodeTarget(), t.satuan(), t.target(),
                 realisasiValue, capaian, keteranganCapaian, jenisRealisasi,
-                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan
         );
     }
 

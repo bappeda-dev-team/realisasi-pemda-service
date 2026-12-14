@@ -52,7 +52,9 @@ class SasaranOpdControllerWebFluxTests {
                                         null,
                                         null,
                                         null,
-                                        null
+                                        "bukti.pdf",
+                                        "dokumen pendukung",
+                                        "catatan sasaran opd"
                                 ))
                         ))
                 ))
@@ -72,7 +74,9 @@ class SasaranOpdControllerWebFluxTests {
                 .jsonPath("$.tahun").isEqualTo(2026)
                 .jsonPath("$.sasaranOpds[0].kode_sasaran_opd").isEqualTo("SAS-OPD-193")
                 .jsonPath("$.sasaranOpds[0].indikators[0].kode_indikator").isEqualTo("IND-59")
-                .jsonPath("$.sasaranOpds[0].indikators[0].targets[0].realisasi").isEqualTo(80.0);
+                .jsonPath("$.sasaranOpds[0].indikators[0].targets[0].realisasi").isEqualTo(80.0)
+                .jsonPath("$.sasaranOpds[0].indikators[0].targets[0].keterangan_bukti_pendukung").isEqualTo("dokumen pendukung")
+                .jsonPath("$.sasaranOpds[0].indikators[0].targets[0].keterangan").isEqualTo("catatan sasaran opd");
     }
 
     @ParameterizedTest

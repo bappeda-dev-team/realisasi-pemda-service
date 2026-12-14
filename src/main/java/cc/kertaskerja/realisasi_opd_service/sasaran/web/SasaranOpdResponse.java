@@ -66,6 +66,9 @@ public record SasaranOpdResponse(
         String buktiPendukung,
 
         @JsonProperty("keterangan_bukti_pendukung")
-        String keteranganBuktiPendukung
+        String keteranganBuktiPendukung,
+
+        @JsonProperty("keterangan")
+        String keterangan
 ) {
 }

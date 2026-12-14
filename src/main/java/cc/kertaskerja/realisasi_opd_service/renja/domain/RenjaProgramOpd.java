@@ -43,6 +43,12 @@ public record RenjaProgramOpd(
         @Column("bukti_pendukung")
         String buktiPendukung,
 
+        @Column("keterangan_bukti_pendukung")
+        String keteranganBuktiPendukung,
+
+        @Column("keterangan")
+        String keterangan,
+
         @CreatedDate Instant createdDate,
         @LastModifiedDate Instant lastModifiedDate,
         @CreatedBy String createdBy,
@@ -52,6 +58,7 @@ public record RenjaProgramOpd(
         return new RenjaProgramOpd(
                 id, kodeOpd, tahun, bulan, kodeProgram, kodeIndikator, kodeTarget, kodePagu,
                 realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung,
+                keteranganBuktiPendukung, keterangan,
                 createdDate, lastModifiedDate, createdBy, lastModifiedBy
         );
     }
@@ -60,6 +67,7 @@ public record RenjaProgramOpd(
         return new RenjaProgramOpd(
                 id, kodeOpd, tahun, bulan, kodeProgram, kodeIndikator, kodeTarget, kodePagu,
                 realisasi, jenisRealisasi, faktorPenunjang, faktorPenghambat, buktiPendukung,
+                keteranganBuktiPendukung, keterangan,
                 createdDate, lastModifiedDate, createdBy, lastModifiedBy
         );
     }

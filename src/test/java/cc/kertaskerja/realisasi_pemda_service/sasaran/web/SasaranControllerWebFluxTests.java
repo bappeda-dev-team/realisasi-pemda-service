@@ -37,14 +37,14 @@ public class SasaranControllerWebFluxTests {
     void whenSubmitRealisasiSasaran_thenReturnsSasaran() throws Exception {
         SasaranRequest request = new SasaranRequest(
                 null, "SAS-001", "IND-SAS-123", "TAR-1", 80.0, "%", "2025", "01",
-                JenisRealisasi.NAIK, "test.pdf", "keterangan bukti"
+                JenisRealisasi.NAIK, "test.pdf", "keterangan bukti", "catatan sasaran"
         );
 
         Sasaran updated = Sasaran.of("SAS-001",
                 "IND-SAS-123",
                 "TAR-1", 80.0, "%", "2025", "01",
                 "", "",
-                JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "test.pdf", "keterangan bukti");
+                JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "test.pdf", "keterangan bukti", "catatan sasaran");
 
         when(sasaranService.submitRealisasiSasaran(any(SasaranRequest.class)))
                 .thenReturn(Mono.just(updated));
@@ -66,6 +66,7 @@ public class SasaranControllerWebFluxTests {
                     Assertions.assertEquals("SAS-001", body.kodeSasaranPemda());
                     Assertions.assertEquals("test.pdf", body.buktiPendukung());
                     Assertions.assertEquals("keterangan bukti", body.keteranganBuktiPendukung());
+                    Assertions.assertEquals("catatan sasaran", body.keterangan());
                 });
     }
 
@@ -102,7 +103,7 @@ public class SasaranControllerWebFluxTests {
                 "IND-SAS-123",
                 "TAR-1", 100.0, "%", "2025", "01",
                 "Kerjasama antar daerah", "Keterbatasan anggaran",
-                JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "file.pdf", "bukti valid");
+                JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "file.pdf", "bukti valid", null);
 
         when(sasaranService.updateFaktorPenunjang(any(FaktorPenunjangSasaranRequest.class)))
                 .thenReturn(Mono.just(updated));
@@ -134,7 +135,7 @@ public class SasaranControllerWebFluxTests {
                 "IND-SAS-123",
                 "TAR-1", 100.0, "%", "2025", "01",
                 "Kerjasama antar daerah", "Keterbatasan anggaran",
-                JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "file.pdf", "bukti valid");
+                JenisRealisasi.NAIK, SasaranStatus.UNCHECKED, "file.pdf", "bukti valid", null);
 
         when(sasaranService.updateFaktorPenghambat(any(FaktorPenghambatSasaranRequest.class)))
                 .thenReturn(Mono.just(updated));

@@ -51,6 +51,9 @@ public record TujuanOpdRequest(
         String buktiPendukung,
 
         @Schema(description = "Keterangan dari bukti pendukung", example = "Dokumen pendukung berupa laporan tahunan BPS")
-        String keteranganBuktiPendukung
+        String keteranganBuktiPendukung,
+
+        @Schema(description = "Keterangan realisasi tujuan OPD", example = "Realisasi telah diverifikasi")
+        String keterangan
 ) {
 }

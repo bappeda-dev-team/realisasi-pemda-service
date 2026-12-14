@@ -3,6 +3,7 @@ package cc.kertaskerja.realisasi_individu_service.renaksi.domain;
 import cc.kertaskerja.realisasi.domain.JenisLaporan;
 import cc.kertaskerja.realisasi_individu_service.renaksi.web.FaktorPenghambatRenaksiRequest;
 import cc.kertaskerja.realisasi_individu_service.renaksi.web.FaktorPenunjangRenaksiRequest;
+import cc.kertaskerja.realisasi_individu_service.renaksi.web.KeteranganRenaksiRequest;
 import cc.kertaskerja.realisasi_individu_service.renaksi.web.LaporanRealisasiRenaksiIndividuResponse;
 import cc.kertaskerja.realisasi_individu_service.renaksi.web.RenaksiIndividuRequest;
 import cc.kertaskerja.realisasi_individu_service.renaksi.web.RenaksiResponse;
@@ -426,9 +427,9 @@ public class RenaksiService {
                             existing.kodeRenaksi(),
                             existing.kodePelaksanaan(),
                             existing.realisasi(),
-                            existing.tahun(), existing.levelPegawai(), existing.bulan(), existing.satuan(), existing.status(),
+                            existing.tahun(), existing.bulan(), existing.levelPegawai(), existing.satuan(), existing.status(),
                             existing.jenisRealisasi(),
-                            req.faktorPenunjang(), existing.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(),
+                            req.faktorPenunjang(), existing.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(), existing.keterangan(),
                             existing.createdBy(), existing.lastModifiedBy(),
                             existing.createdDate(), existing.lastModifiedDate()
                     );
@@ -451,14 +452,27 @@ public class RenaksiService {
                             existing.kodeRenaksi(),
                             existing.kodePelaksanaan(),
                             existing.realisasi(),
-                            existing.tahun(), existing.levelPegawai(), existing.bulan(), existing.satuan(), existing.status(),
+                            existing.tahun(), existing.bulan(), existing.levelPegawai(), existing.satuan(), existing.status(),
                             existing.jenisRealisasi(),
-                            existing.faktorPenunjang(), req.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(),
+                            existing.faktorPenunjang(), req.faktorPenghambat(), existing.buktiPendukung(), existing.keteranganBuktiPendukung(), existing.keterangan(),
                             existing.createdBy(), existing.lastModifiedBy(),
                             existing.createdDate(), existing.lastModifiedDate()
                     );
                     return renaksiIndividuRepository.save(updated);
-                });
+                 });
+    }
+
+    public Mono<RenaksiIndividu> updateKeterangan(KeteranganRenaksiRequest req) {
+        return renaksiIndividuRepository
+                .findFirstByKodeOpdAndNipAndKodeRekinAndKodeRenaksiAndKodePelaksanaanAndTahunAndLevelPegawaiAndBulan(
+                        req.kodeOpd(), req.nip(), req.kodeRekin(),
+                        req.kodeRenaksi(), req.kodePelaksanaan(),
+                        req.tahun(), req.levelPegawai(), req.bulan())
+                .switchIfEmpty(Mono.defer(() -> renaksiIndividuRepository.save(RenaksiIndividu.of(
+                        req.kodeOpd(), req.nip(), req.kodeRekin(), req.kodeRenaksi(), req.kodePelaksanaan(),
+                        null, req.tahun(), req.bulan(), req.levelPegawai(), "", RenaksiStatus.UNCHECKED,
+                        null, "", "", null, null, req.keterangan()))))
+                .flatMap(existing -> renaksiIndividuRepository.save(existing.withKeterangan(req.keterangan())));
     }
 
     private static RenaksiIndividu buildUpdatedRealisasiTarget(RenaksiIndividu existing, RenaksiIndividuRequest req) {
@@ -474,6 +488,7 @@ public class RenaksiService {
                 existing.faktorPenunjang(), existing.faktorPenghambat(),
                 req.buktiPendukung() != null && !req.buktiPendukung().isBlank() ? req.buktiPendukung() : existing.buktiPendukung(),
                 req.keteranganBuktiPendukung() != null ? req.keteranganBuktiPendukung() : existing.keteranganBuktiPendukung(),
+                req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                 existing.createdBy(), existing.lastModifiedBy(),
                 existing.createdDate(), existing.lastModifiedDate()
         );
@@ -487,7 +502,7 @@ public class RenaksiService {
                 req.kodePelaksanaan(),
                 req.realisasi(),
                 req.tahun(), req.bulan(), req.levelPegawai(), req.satuan(), RenaksiStatus.UNCHECKED,
-                req.jenisRealisasi(), "", "", req.buktiPendukung(), req.keteranganBuktiPendukung()
+                req.jenisRealisasi(), "", "", req.buktiPendukung(), req.keteranganBuktiPendukung(), req.keterangan()
         );
     }
 
@@ -502,7 +517,7 @@ public class RenaksiService {
         List<cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse.TargetPenetapanResponse> targets = indikator.targetPk().stream()
                 .map(t -> new cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse.TargetPenetapanResponse(
                         t.id(), t.kodeTargetPk(), t.tahun(), t.target(), t.satuan(),
-                        null, null, null, null, null, null, null, null
+                        null, null, null, null, null, null, null, null, null
                 ))
                 .toList();
         return new cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse.IndikatorPenetapanResponse(
@@ -598,11 +613,12 @@ public class RenaksiService {
         String faktorPenghambat = local != null ? local.faktorPenghambat() : null;
         String buktiPendukung = local != null ? local.buktiPendukung() : null;
         String keteranganBuktiPendukung = local != null ? local.keteranganBuktiPendukung() : null;
+        String keterangan = local != null ? local.keterangan() : null;
         String jenisRealisasi = local != null && local.jenisRealisasi() != null ? local.jenisRealisasi().name() : null;
         return new cc.kertaskerja.realisasi_individu_service.rekin.web.PenetapanRekinIndividuResponse.PelaksanaanPenetapanResponse(
                 pelaksanaan.id(), pelaksanaan.kodePelaksanaan(), pelaksanaan.bulanPelaksanaan(), pelaksanaan.bobotPelaksanaan(),
                 realisasiValue, capaianResult.capaian(), capaianResult.keteranganCapaian(),
-                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, jenisRealisasi
+                faktorPenunjang, faktorPenghambat, buktiPendukung, keteranganBuktiPendukung, keterangan, jenisRealisasi
         );
     }
 

@@ -61,7 +61,9 @@ public record RenjaOpdPenetapanResponse(
             @JsonProperty("keterangan_capaian") String keteranganCapaian,
             @JsonProperty("faktor_penunjang") String faktorPenunjang,
             @JsonProperty("faktor_penghambat") String faktorPenghambat,
-            @JsonProperty("bukti_pendukung") String buktiPendukung
+            @JsonProperty("bukti_pendukung") String buktiPendukung,
+            @JsonProperty("keterangan_bukti_pendukung") String keteranganBuktiPendukung,
+            @JsonProperty("keterangan") String keterangan
     ) {}
 
     public record PaguAnggaranPenetapan(

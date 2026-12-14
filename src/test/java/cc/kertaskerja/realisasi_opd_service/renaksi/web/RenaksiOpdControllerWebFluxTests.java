@@ -59,7 +59,7 @@ class RenaksiOpdControllerWebFluxTests {
                 3,
                 true,
                 List.of(penetapanItem(
-                        new RenaksiOpdPenetapanResponse.Realisasi(2026, 1, 100.0, 30.0, 30.0, null, null, null)))
+                        new RenaksiOpdPenetapanResponse.Realisasi(2026, 1, 100.0, 30.0, 30.0, null, null, null, "catatan renaksi")))
         );
     }
 
@@ -71,7 +71,7 @@ class RenaksiOpdControllerWebFluxTests {
                 3,
                 true,
                 List.of(penetapanItem(
-                        new RenaksiOpdPenetapanResponse.Realisasi(2026, null, 100.0, 0.0, null, null, null, null)))
+                        new RenaksiOpdPenetapanResponse.Realisasi(2026, null, 100.0, 0.0, null, null, null, null, null)))
         );
     }
 
@@ -102,7 +102,8 @@ class RenaksiOpdControllerWebFluxTests {
                 .jsonPath("$.renaksi_opds[0].realisasi.bulan").isEqualTo(1)
                 .jsonPath("$.renaksi_opds[0].realisasi.target").isEqualTo(100.0)
                 .jsonPath("$.renaksi_opds[0].realisasi.realisasi").isEqualTo(30.0)
-                .jsonPath("$.renaksi_opds[0].realisasi.capaian").isEqualTo(30.0);
+                .jsonPath("$.renaksi_opds[0].realisasi.capaian").isEqualTo(30.0)
+                .jsonPath("$.renaksi_opds[0].realisasi.keterangan").isEqualTo("catatan renaksi");
     }
 
     @ParameterizedTest

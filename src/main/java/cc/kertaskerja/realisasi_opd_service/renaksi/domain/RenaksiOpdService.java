@@ -29,14 +29,16 @@ public class RenaksiOpdService {
     private final RenaksiOpdRepository renaksiOpdRepository;
     private final PenetapanRenaksiOpdClient penetapanRenaksiOpdClient;
 
-    private record RealisasiData(BigDecimal realisasi, String faktorPenunjang, String faktorPenghambat) {
+    private record RealisasiData(BigDecimal realisasi, String faktorPenunjang, String faktorPenghambat, String keterangan) {
         static RealisasiData merge(RealisasiData a, RealisasiData b) {
             return new RealisasiData(
                     a.realisasi().add(b.realisasi()),
                     b.faktorPenunjang() != null && !b.faktorPenunjang().isBlank()
                             ? b.faktorPenunjang() : a.faktorPenunjang(),
                     b.faktorPenghambat() != null && !b.faktorPenghambat().isBlank()
-                            ? b.faktorPenghambat() : a.faktorPenghambat()
+                            ? b.faktorPenghambat() : a.faktorPenghambat(),
+                    b.keterangan() != null && !b.keterangan().isBlank()
+                            ? b.keterangan() : a.keterangan()
             );
         }
     }
@@ -90,13 +92,13 @@ public class RenaksiOpdService {
                         existing.kodeOpd(), existing.tahun(), existing.bulan(),
                         existing.kodeRencanaAksiOpd(), nilaiRealisasi,
                         existing.jenisRealisasi() != null ? existing.jenisRealisasi() : JenisRealisasi.NAIK,
-                        existing.faktorPenunjang(), existing.faktorPenghambat(),
+                        existing.faktorPenunjang(), existing.faktorPenghambat(), existing.keterangan(),
                         existing.createdBy(), existing.createdDate(),
                         existing.lastModifiedDate(), existing.lastModifiedBy()
                 )))
                 .switchIfEmpty(Mono.defer(() -> renaksiOpdRepository.save(RenaksiOpd.of(
                         kodeOpd, tahun, bulan, kodeRencanaAksiOpd, nilaiRealisasi,
-                        JenisRealisasi.NAIK, "", ""
+                        JenisRealisasi.NAIK, "", "", null
                 ))));
     }
 
@@ -116,7 +118,7 @@ public class RenaksiOpdService {
                     new RealisasiData(
                             item.realisasi() == null ? BigDecimal.ZERO : item.realisasi(),
                             item.faktorPenunjang(),
-                            item.faktorPenghambat()),
+                            item.faktorPenghambat(), item.keterangan()),
                     RealisasiData::merge
             );
         }
@@ -178,7 +180,8 @@ public class RenaksiOpdService {
                 capaian.capaian(),
                 capaian.keteranganCapaian(),
                 data == null ? null : data.faktorPenunjang(),
-                data == null ? null : data.faktorPenghambat()
+                data == null ? null : data.faktorPenghambat(),
+                data == null ? null : data.keterangan()
         );
     }
 
@@ -363,7 +366,8 @@ public class RenaksiOpdService {
                 req.realisasi() != null ? req.realisasi() : BigDecimal.ZERO,
                 req.jenisRealisasi(),
                 req.faktorPenunjang() != null ? req.faktorPenunjang() : "",
-                req.faktorPenghambat() != null ? req.faktorPenghambat() : ""
+                req.faktorPenghambat() != null ? req.faktorPenghambat() : "",
+                req.keterangan()
         );
     }
 
@@ -378,6 +382,7 @@ public class RenaksiOpdService {
                 req.jenisRealisasi() != null ? req.jenisRealisasi() : existing.jenisRealisasi(),
                 req.faktorPenunjang() != null ? req.faktorPenunjang() : existing.faktorPenunjang(),
                 req.faktorPenghambat() != null ? req.faktorPenghambat() : existing.faktorPenghambat(),
+                req.keterangan() != null ? req.keterangan() : existing.keterangan(),
                 existing.createdBy(),
                 existing.createdDate(),
                 existing.lastModifiedDate(),

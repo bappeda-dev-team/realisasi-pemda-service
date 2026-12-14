@@ -59,7 +59,8 @@ public class IkuService {
                         t.jenisRealisasi(),
                         "",
                         "",
-                        t.bulan()));
+                        t.bulan(),
+                        t.keterangan()));
 
         Flux<Iku> ikuSasaran = sasaranRepository.findAll()
                 .map(s -> buildIkuSasaran(
@@ -76,7 +77,8 @@ public class IkuService {
                         s.jenisRealisasi(),
                         "",
                         "",
-                        s.bulan()));
+                        s.bulan(),
+                        s.keterangan()));
 
         return Flux.merge(ikuTujuan, ikuSasaran);
     }
@@ -118,7 +120,7 @@ public class IkuService {
                         return buildIkuTujuan(
                                 t.kodeIndikator(), indikator, t.kodeTarget(), targetVal,
                                 t.realisasi(), t.satuan(), "", t.tahun(), t.faktorPenunjang(),
-                                t.faktorPenghambat(), t.jenisRealisasi(), rumusPerhitungan, sumberData, t.bulan());
+                                t.faktorPenghambat(), t.jenisRealisasi(), rumusPerhitungan, sumberData, t.bulan(), t.keterangan());
                     }).toList();
                 }).flatMapIterable(list -> list);
 
@@ -153,7 +155,7 @@ public class IkuService {
                         return buildIkuSasaran(
                                 s.kodeIndikator(), indikator, s.kodeTarget(), targetVal,
                                 s.realisasi(), s.satuan(), "", s.tahun(), s.faktorPenunjang(),
-                                s.faktorPenghambat(), s.jenisRealisasi(), rumusPerhitungan, sumberData, s.bulan());
+                                s.faktorPenghambat(), s.jenisRealisasi(), rumusPerhitungan, sumberData, s.bulan(), s.keterangan());
                     }).toList();
                 }).flatMapIterable(list -> list);
 
@@ -177,17 +179,17 @@ public class IkuService {
     public static Iku buildIkuTujuan(String indikatorId, String indikator, String targetId, String target,
             Double realisasi, String satuan, String capaian, String tahun, String faktorPenunjang,
             String faktorPenghambat, JenisRealisasi jenisRealisasi, String rumusPerhitungan, String sumberData,
-            String bulan) {
+            String bulan, String keterangan) {
         return Iku.of(indikatorId, indikator, targetId, target, realisasi, satuan, capaian, tahun, faktorPenunjang,
-                faktorPenghambat, jenisRealisasi, JenisIku.TUJUAN, rumusPerhitungan, sumberData, bulan);
+                faktorPenghambat, jenisRealisasi, JenisIku.TUJUAN, rumusPerhitungan, sumberData, bulan, keterangan);
     }
 
     public static Iku buildIkuSasaran(String indikatorId, String indikator, String targetId, String target,
             Double realisasi, String satuan, String capaian, String tahun, String faktorPenunjang,
             String faktorPenghambat, JenisRealisasi jenisRealisasi, String rumusPerhitungan, String sumberData,
-            String bulan) {
+            String bulan, String keterangan) {
         return Iku.of(indikatorId, indikator, targetId, target, realisasi, satuan, capaian, tahun, faktorPenunjang,
-                faktorPenghambat, jenisRealisasi, JenisIku.SASARAN, rumusPerhitungan, sumberData, bulan);
+                faktorPenghambat, jenisRealisasi, JenisIku.SASARAN, rumusPerhitungan, sumberData, bulan, keterangan);
     }
 
     public Mono<Iku> updateFaktorPenunjang(FaktorPenunjangIkuRequest req) {
@@ -198,7 +200,7 @@ public class IkuService {
                             t.kodeIndikator(), "", t.kodeTarget(), "",
                             t.realisasi(), t.satuan(), "", t.tahun(),
                             t.faktorPenunjang(), t.faktorPenghambat(), t.jenisRealisasi(),
-                            "", "", t.bulan()));
+                            "", "", t.bulan(), t.keterangan()));
         }
         return sasaranService.updateFaktorPenunjang(new FaktorPenunjangSasaranRequest(
                 req.jenisId(), req.indikatorId(), req.targetId(), req.tahun(), req.bulan(), req.faktorPenunjang()))
@@ -206,7 +208,7 @@ public class IkuService {
                         s.kodeIndikator(), "", s.kodeTarget(), "",
                         s.realisasi(), s.satuan(), "", s.tahun(),
                         s.faktorPenunjang(), s.faktorPenghambat(), s.jenisRealisasi(),
-                        "", "", s.bulan()));
+                        "", "", s.bulan(), s.keterangan()));
     }
 
     public Mono<Iku> updateFaktorPenghambat(FaktorPenghambatIkuRequest req) {
@@ -217,7 +219,7 @@ public class IkuService {
                             t.kodeIndikator(), "", t.kodeTarget(), "",
                             t.realisasi(), t.satuan(), "", t.tahun(),
                             t.faktorPenunjang(), t.faktorPenghambat(), t.jenisRealisasi(),
-                            "", "", t.bulan()));
+                            "", "", t.bulan(), t.keterangan()));
         }
         return sasaranService.updateFaktorPenghambat(new FaktorPenghambatSasaranRequest(
                 req.jenisId(), req.indikatorId(), req.targetId(), req.tahun(), req.bulan(), req.faktorPenghambat()))
@@ -225,6 +227,6 @@ public class IkuService {
                         s.kodeIndikator(), "", s.kodeTarget(), "",
                         s.realisasi(), s.satuan(), "", s.tahun(),
                         s.faktorPenunjang(), s.faktorPenghambat(), s.jenisRealisasi(),
-                        "", "", s.bulan()));
+                        "", "", s.bulan(), s.keterangan()));
     }
 }
