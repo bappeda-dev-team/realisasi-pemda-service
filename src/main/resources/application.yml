@@ -37,6 +37,10 @@ server:
   netty:
     connection-timeout: 2s
     idle-timeout: 15s
+
+springdoc:
+  show-actuator: true
+
 logging:
   level:
     org.springframework.security: DEBUG
