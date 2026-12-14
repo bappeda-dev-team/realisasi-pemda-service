@@ -2,12 +2,19 @@ package cc.kertaskerja.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.tags.Tag;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 @Configuration
 public class OpenApiConfig {
@@ -78,5 +85,48 @@ public class OpenApiConfig {
                 .group("laporan_rb")
                 .pathsToMatch("/laporanrbgeneral/**", "/laporanrbtematik/**")
                 .build();
+    }
+
+    @Bean
+    GroupedOpenApi monitoringApiGroup() {
+        return GroupedOpenApi.builder()
+                .group("monitoring")
+                .pathsToMatch("/actuator/**")
+                .build();
+    }
+
+    @Bean
+    GlobalOpenApiCustomizer monitoringTagCustomizer() {
+        return openAPI -> {
+            if (openAPI.getTags() == null
+                    || openAPI.getTags().stream().noneMatch(tag -> "Monitoring".equals(tag.getName()))) {
+                openAPI.addTagsItem(new Tag()
+                        .name("Monitoring")
+                        .description("Endpoint monitoring aplikasi."));
+            }
+
+            if (openAPI.getPaths() == null) {
+                return;
+            }
+
+            openAPI.getPaths().entrySet().stream()
+                    .filter(entry -> entry.getKey().startsWith("/actuator/"))
+                    .map(entry -> entry.getValue())
+                    .flatMap(this::operations)
+                    .forEach(operation -> operation.setTags(List.of("Monitoring")));
+        };
+    }
+
+    private Stream<Operation> operations(PathItem pathItem) {
+        return Stream.of(
+                pathItem.getGet(),
+                pathItem.getPut(),
+                pathItem.getPost(),
+                pathItem.getDelete(),
+                pathItem.getOptions(),
+                pathItem.getHead(),
+                pathItem.getPatch(),
+                pathItem.getTrace())
+                .filter(operation -> operation != null);
     }
 }
